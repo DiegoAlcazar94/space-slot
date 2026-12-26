@@ -1,6 +1,14 @@
 import { Application } from 'pixi.js';
+import { createCryptoRng, createSeededRng, type Rng } from './logic/rng';
 import { SlotMachine } from './scenes/SlotMachine';
 import { Starfield } from './scenes/Starfield';
+
+/** En desarrollo, abrir el juego con `?seed=42` repite siempre las mismas tiradas. */
+function chooseRng(): Rng {
+  const seed = new URLSearchParams(window.location.search).get('seed');
+  if (import.meta.env.DEV && seed) return createSeededRng(Number(seed));
+  return createCryptoRng();
+}
 
 async function start(): Promise<void> {
   const host = document.querySelector<HTMLDivElement>('#game');
@@ -17,7 +25,7 @@ async function start(): Promise<void> {
   host.appendChild(app.canvas);
 
   const starfield = new Starfield();
-  const machine = new SlotMachine();
+  const machine = new SlotMachine(chooseRng());
   app.stage.addChild(starfield, machine);
 
   const layout = (): void => {
