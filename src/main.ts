@@ -27,7 +27,16 @@ async function start(): Promise<void> {
   layout();
   app.renderer.on('resize', layout);
 
-  app.ticker.add((ticker) => starfield.update(ticker.deltaMS));
+  app.ticker.add((ticker) => {
+    starfield.update(ticker.deltaMS);
+    machine.update(ticker.deltaMS);
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (event.code !== 'Space') return;
+    event.preventDefault();
+    if (!event.repeat) void machine.spin();
+  });
 }
 
 start().catch((error: unknown) => {

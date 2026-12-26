@@ -1,8 +1,8 @@
-import { Graphics } from 'pixi.js';
-import type { SymbolId } from '../config/symbols';
+import { GraphicsContext } from 'pixi.js';
+import { SYMBOL_IDS, type SymbolId } from '../config/symbols';
 
 /** Cada función dibuja un símbolo centrado en (0, 0), en un área de unos 120 x 120. */
-const painters: Record<SymbolId, (g: Graphics) => void> = {
+const painters: Record<SymbolId, (g: GraphicsContext) => void> = {
   rocket: (g) => {
     g.poly([-12, 34, 0, 62, 12, 34]).fill(0xffb52e);
     g.poly([-20, 4, -42, 38, -18, 32]).fill(0xe8453c);
@@ -46,8 +46,14 @@ const painters: Record<SymbolId, (g: Graphics) => void> = {
   },
 };
 
-export function createSymbol(id: SymbolId): Graphics {
-  const symbol = new Graphics({ label: id });
-  painters[id](symbol);
-  return symbol;
-}
+/**
+ * Un dibujo por símbolo, compartido por todas las ruedas. Para cambiar el símbolo de una
+ * casilla basta con asignarle otro contexto: no se crea ni se destruye nada durante el giro.
+ */
+export const symbolContexts = Object.fromEntries(
+  SYMBOL_IDS.map((id) => {
+    const context = new GraphicsContext();
+    painters[id](context);
+    return [id, context];
+  }),
+) as Record<SymbolId, GraphicsContext>;
