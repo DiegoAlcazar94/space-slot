@@ -8,14 +8,22 @@ import {
   SYMBOL_SIZE,
   VISIBLE_ROWS,
 } from '../config/layout';
+import { BASE_FILLER_ROWS, EXTRA_FILLER_ROWS_PER_REEL } from '../config/spin';
 import { INITIAL_GRID } from '../config/symbols';
+import { randomSymbols } from '../logic/randomSymbols';
 import { Reel } from '../reels/Reel';
+import { SpinButton } from '../ui/SpinButton';
 
 const FRAME_PADDING = 24;
 const REELS_TOP = 170;
+const BUTTON_Y = 760;
 
-/** La máquina completa: título, marco y ruedas. */
+/** La máquina completa: título, marco, ruedas y botón de tirada. */
 export class SlotMachine extends Container {
+  private readonly reels: Reel[] = [];
+  private readonly spinButton = new SpinButton(() => void this.spin());
+  private spinning = false;
+
   constructor() {
     super();
 
@@ -53,8 +61,35 @@ export class SlotMachine extends Container {
     INITIAL_GRID.forEach((symbols, index) => {
       const reel = new Reel(symbols);
       reel.position.set(reelsLeft + index * (REEL_WIDTH + REEL_GAP), REELS_TOP);
+      this.reels.push(reel);
       this.addChild(reel);
     });
+
+    this.spinButton.position.set(DESIGN_WIDTH / 2, BUTTON_Y);
+    this.addChild(this.spinButton);
+  }
+
+  /** Una tirada: el resultado se decide antes de empezar y la animación solo lo muestra. */
+  async spin(): Promise<void> {
+    if (this.spinning) return;
+    this.spinning = true;
+    this.spinButton.setEnabled(false);
+
+    const result = this.reels.map(() => randomSymbols(VISIBLE_ROWS));
+    await Promise.all(
+      this.reels.map((reel, index) => {
+        // Cada rueda recorre más filas que la anterior, y por eso paran de izquierda a derecha.
+        const fillerRows = BASE_FILLER_ROWS + index * EXTRA_FILLER_ROWS_PER_REEL;
+        return reel.spin(result[index]!, randomSymbols(fillerRows));
+      }),
+    );
+
+    this.spinning = false;
+    this.spinButton.setEnabled(true);
+  }
+
+  update(deltaMS: number): void {
+    for (const reel of this.reels) reel.update(deltaMS);
   }
 
   /** Escala la máquina para que quepa entera, manteniendo la proporción, y la centra. */
