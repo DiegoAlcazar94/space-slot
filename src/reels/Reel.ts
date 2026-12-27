@@ -1,7 +1,9 @@
 import { Container, Graphics } from 'pixi.js';
 import { REEL_WIDTH, SYMBOL_SIZE, VISIBLE_ROWS } from '../config/layout';
 import type { SymbolId } from '../config/symbols';
+import { visibleSymbols, type ReelStrip } from '../logic/strip';
 import { spinDuration, spinPosition } from './spinMotion';
+import { buildSpinTape } from './spinTape';
 import { symbolContexts } from './symbolContexts';
 
 interface Spin {
@@ -22,8 +24,10 @@ export class Reel extends Container {
   private tape: SymbolId[];
   private spinState: Spin | null = null;
 
-  /** @param symbols Símbolos visibles, de arriba abajo. */
-  constructor(symbols: readonly SymbolId[]) {
+  constructor(
+    private readonly symbolStrip: ReelStrip,
+    initialStop: number,
+  ) {
     super();
 
     const height = SYMBOL_SIZE * VISIBLE_ROWS;
@@ -31,7 +35,7 @@ export class Reel extends Container {
     const windowMask = new Graphics().roundRect(0, 0, REEL_WIDTH, height, 14).fill(0xffffff);
     const strip = new Container();
 
-    this.tape = [...symbols].reverse();
+    this.tape = visibleSymbols(symbolStrip, initialStop, VISIBLE_ROWS).reverse();
     for (let i = 0; i < VISIBLE_ROWS + 1; i++) {
       const cell = new Graphics();
       cell.x = REEL_WIDTH / 2;
@@ -45,20 +49,19 @@ export class Reel extends Container {
   }
 
   /**
-   * Gira hasta mostrar `result` (de arriba abajo), pasando antes por `filler`.
+   * Gira hasta la parada `stop` de su tira, pasando antes por `fillerRows` símbolos.
    * La promesa se cumple cuando la rueda queda quieta.
    */
-  spin(result: readonly SymbolId[], filler: readonly SymbolId[]): Promise<void> {
+  spin(stop: number, fillerRows: number): Promise<void> {
     if (this.spinState) return Promise.reject(new Error('La rueda ya está girando'));
 
-    const visible = this.tape.slice(0, VISIBLE_ROWS);
-    // El último símbolo es el que asoma por arriba durante el rebote.
-    this.tape = [...visible, ...filler, ...[...result].reverse(), visible[0]!];
+    const visible = this.tape.slice(0, VISIBLE_ROWS).reverse();
+    this.tape = buildSpinTape(visible, this.symbolStrip, stop, fillerRows);
 
     return new Promise((resolve) => {
       this.spinState = {
         elapsed: 0,
-        distance: VISIBLE_ROWS + filler.length,
+        distance: VISIBLE_ROWS + fillerRows,
         onStop: resolve,
       };
     });

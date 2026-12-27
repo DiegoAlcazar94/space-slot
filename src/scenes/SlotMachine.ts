@@ -8,9 +8,10 @@ import {
   SYMBOL_SIZE,
   VISIBLE_ROWS,
 } from '../config/layout';
+import { INITIAL_STOPS, REEL_STRIPS } from '../config/reelStrips';
 import { BASE_FILLER_ROWS, EXTRA_FILLER_ROWS_PER_REEL } from '../config/spin';
-import { INITIAL_GRID } from '../config/symbols';
-import { randomSymbols } from '../logic/randomSymbols';
+import type { Rng } from '../logic/rng';
+import { drawOutcome } from '../logic/spinOutcome';
 import { Reel } from '../reels/Reel';
 import { SpinButton } from '../ui/SpinButton';
 
@@ -24,7 +25,7 @@ export class SlotMachine extends Container {
   private readonly spinButton = new SpinButton(() => void this.spin());
   private spinning = false;
 
-  constructor() {
+  constructor(private readonly rng: Rng) {
     super();
 
     const reelsWidth = REEL_COUNT * REEL_WIDTH + (REEL_COUNT - 1) * REEL_GAP;
@@ -58,8 +59,8 @@ export class SlotMachine extends Container {
 
     this.addChild(title, frame);
 
-    INITIAL_GRID.forEach((symbols, index) => {
-      const reel = new Reel(symbols);
+    REEL_STRIPS.forEach((strip, index) => {
+      const reel = new Reel(strip, INITIAL_STOPS[index]!);
       reel.position.set(reelsLeft + index * (REEL_WIDTH + REEL_GAP), REELS_TOP);
       this.reels.push(reel);
       this.addChild(reel);
@@ -75,12 +76,12 @@ export class SlotMachine extends Container {
     this.spinning = true;
     this.spinButton.setEnabled(false);
 
-    const result = this.reels.map(() => randomSymbols(VISIBLE_ROWS));
+    const { stops } = drawOutcome(this.rng, REEL_STRIPS, VISIBLE_ROWS);
     await Promise.all(
       this.reels.map((reel, index) => {
         // Cada rueda recorre más filas que la anterior, y por eso paran de izquierda a derecha.
         const fillerRows = BASE_FILLER_ROWS + index * EXTRA_FILLER_ROWS_PER_REEL;
-        return reel.spin(result[index]!, randomSymbols(fillerRows));
+        return reel.spin(stops[index]!, fillerRows);
       }),
     );
 
