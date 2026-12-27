@@ -1,6 +1,7 @@
 import { Application } from 'pixi.js';
 import { createCryptoRng, createSeededRng, type Rng } from './logic/rng';
-import { SlotMachine } from './scenes/SlotMachine';
+import { SlotGame } from './logic/SlotGame';
+import { GameScene } from './scenes/GameScene';
 import { Starfield } from './scenes/Starfield';
 
 /** En desarrollo, abrir el juego con `?seed=42` repite siempre las mismas tiradas. */
@@ -25,25 +26,25 @@ async function start(): Promise<void> {
   host.appendChild(app.canvas);
 
   const starfield = new Starfield();
-  const machine = new SlotMachine(chooseRng());
-  app.stage.addChild(starfield, machine);
+  const scene = new GameScene(new SlotGame(chooseRng()));
+  app.stage.addChild(starfield, scene);
 
   const layout = (): void => {
     starfield.layout(app.screen.width, app.screen.height);
-    machine.layout(app.screen.width, app.screen.height);
+    scene.layout(app.screen.width, app.screen.height);
   };
   layout();
   app.renderer.on('resize', layout);
 
   app.ticker.add((ticker) => {
     starfield.update(ticker.deltaMS);
-    machine.update(ticker.deltaMS);
+    scene.update(ticker.deltaMS);
   });
 
   window.addEventListener('keydown', (event) => {
     if (event.code !== 'Space') return;
     event.preventDefault();
-    if (!event.repeat) void machine.spin();
+    if (!event.repeat) void scene.act();
   });
 }
 

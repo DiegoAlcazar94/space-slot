@@ -6,6 +6,10 @@ import { spinDuration, spinPosition } from './spinMotion';
 import { buildSpinTape } from './spinTape';
 import { symbolContexts } from './symbolContexts';
 
+const PULSE_PERIOD_MS = 700;
+const PULSE_SCALE = 0.1;
+const DIMMED_ALPHA = 0.3;
+
 interface Spin {
   elapsed: number;
   distance: number;
@@ -23,6 +27,8 @@ export class Reel extends Container {
   /** Símbolos de abajo arriba: el índice 0 es la fila inferior antes de girar. */
   private tape: SymbolId[];
   private spinState: Spin | null = null;
+  private winningCells: Graphics[] = [];
+  private pulseTime = 0;
 
   constructor(
     private readonly symbolStrip: ReelStrip,
@@ -55,6 +61,7 @@ export class Reel extends Container {
   spin(stop: number, fillerRows: number): Promise<void> {
     if (this.spinState) return Promise.reject(new Error('La rueda ya está girando'));
 
+    this.clearHighlight();
     const visible = this.tape.slice(0, VISIBLE_ROWS).reverse();
     this.tape = buildSpinTape(visible, this.symbolStrip, stop, fillerRows);
 
@@ -67,7 +74,18 @@ export class Reel extends Container {
     });
   }
 
+  /** Hace latir las filas indicadas (0 es la de arriba) y atenúa el resto. */
+  highlightRows(rows: readonly number[]): void {
+    this.clearHighlight();
+    this.cells.forEach((cell, i) => {
+      if (rows.includes(VISIBLE_ROWS - 1 - i)) this.winningCells.push(cell);
+      else cell.alpha = DIMMED_ALPHA;
+    });
+  }
+
   update(deltaMS: number): void {
+    this.updatePulse(deltaMS);
+
     const spin = this.spinState;
     if (!spin) return;
 
@@ -81,6 +99,22 @@ export class Reel extends Container {
     this.spinState = null;
     this.render(0);
     spin.onStop();
+  }
+
+  private clearHighlight(): void {
+    this.winningCells = [];
+    this.pulseTime = 0;
+    for (const cell of this.cells) {
+      cell.alpha = 1;
+      cell.scale.set(1);
+    }
+  }
+
+  private updatePulse(deltaMS: number): void {
+    if (this.winningCells.length === 0) return;
+    this.pulseTime += deltaMS;
+    const wave = (1 - Math.cos((2 * Math.PI * this.pulseTime) / PULSE_PERIOD_MS)) / 2;
+    for (const cell of this.winningCells) cell.scale.set(1 + PULSE_SCALE * wave);
   }
 
   /** Coloca las casillas para una posición de la cinta, medida en filas. */

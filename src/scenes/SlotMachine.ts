@@ -1,6 +1,5 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import {
-  DESIGN_HEIGHT,
   DESIGN_WIDTH,
   REEL_COUNT,
   REEL_GAP,
@@ -8,24 +7,22 @@ import {
   SYMBOL_SIZE,
   VISIBLE_ROWS,
 } from '../config/layout';
+import { PAYLINES } from '../config/paylines';
 import { INITIAL_STOPS, REEL_STRIPS } from '../config/reelStrips';
 import { BASE_FILLER_ROWS, EXTRA_FILLER_ROWS_PER_REEL } from '../config/spin';
-import type { Rng } from '../logic/rng';
-import { drawOutcome } from '../logic/spinOutcome';
+import type { LineWin } from '../logic/wins';
 import { Reel } from '../reels/Reel';
-import { SpinButton } from '../ui/SpinButton';
+import { WinLines } from './WinLines';
 
 const FRAME_PADDING = 24;
 const REELS_TOP = 170;
-const BUTTON_Y = 760;
 
-/** La máquina completa: título, marco, ruedas y botón de tirada. */
+/** El mueble: título, marco, ruedas y líneas de premio. Muestra resultados, no los decide. */
 export class SlotMachine extends Container {
-  private readonly reels: Reel[] = [];
-  private readonly spinButton = new SpinButton(() => void this.spin());
-  private spinning = false;
+  private readonly reels: Reel[];
+  private readonly winLines = new WinLines();
 
-  constructor(private readonly rng: Rng) {
+  constructor() {
     super();
 
     const reelsWidth = REEL_COUNT * REEL_WIDTH + (REEL_COUNT - 1) * REEL_GAP;
@@ -57,26 +54,19 @@ export class SlotMachine extends Container {
       .fill(0x2a3270)
       .stroke({ width: 6, color: 0x7f8cff });
 
-    this.addChild(title, frame);
-
-    REEL_STRIPS.forEach((strip, index) => {
+    this.reels = REEL_STRIPS.map((strip, index) => {
       const reel = new Reel(strip, INITIAL_STOPS[index]!);
       reel.position.set(reelsLeft + index * (REEL_WIDTH + REEL_GAP), REELS_TOP);
-      this.reels.push(reel);
-      this.addChild(reel);
+      return reel;
     });
+    this.winLines.position.set(reelsLeft, REELS_TOP);
 
-    this.spinButton.position.set(DESIGN_WIDTH / 2, BUTTON_Y);
-    this.addChild(this.spinButton);
+    this.addChild(title, frame, ...this.reels, this.winLines);
   }
 
-  /** Una tirada: el resultado se decide antes de empezar y la animación solo lo muestra. */
-  async spin(): Promise<void> {
-    if (this.spinning) return;
-    this.spinning = true;
-    this.spinButton.setEnabled(false);
-
-    const { stops } = drawOutcome(this.rng, REEL_STRIPS, VISIBLE_ROWS);
+  /** Gira todas las ruedas hasta sus paradas. Termina cuando la última queda quieta. */
+  async spinTo(stops: readonly number[]): Promise<void> {
+    this.winLines.show([]);
     await Promise.all(
       this.reels.map((reel, index) => {
         // Cada rueda recorre más filas que la anterior, y por eso paran de izquierda a derecha.
@@ -84,22 +74,18 @@ export class SlotMachine extends Container {
         return reel.spin(stops[index]!, fillerRows);
       }),
     );
+  }
 
-    this.spinning = false;
-    this.spinButton.setEnabled(true);
+  /** Marca las líneas premiadas y atenúa los símbolos que no participan. */
+  showWins(wins: readonly LineWin[]): void {
+    if (wins.length === 0) return;
+    this.winLines.show(wins.map((win) => win.line));
+    this.reels.forEach((reel, index) =>
+      reel.highlightRows(wins.map((win) => PAYLINES[win.line]![index]!)),
+    );
   }
 
   update(deltaMS: number): void {
     for (const reel of this.reels) reel.update(deltaMS);
-  }
-
-  /** Escala la máquina para que quepa entera, manteniendo la proporción, y la centra. */
-  layout(screenWidth: number, screenHeight: number): void {
-    const scale = Math.min(screenWidth / DESIGN_WIDTH, screenHeight / DESIGN_HEIGHT);
-    this.scale.set(scale);
-    this.position.set(
-      (screenWidth - DESIGN_WIDTH * scale) / 2,
-      (screenHeight - DESIGN_HEIGHT * scale) / 2,
-    );
   }
 }
