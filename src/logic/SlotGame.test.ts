@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LINE_BETS, STARTING_BALANCE } from '../config/credits';
+import { PAYTABLE } from '../config/paytable';
 import { REEL_STRIPS } from '../config/reelStrips';
 import type { SymbolId } from '../config/symbols';
 import { createSeededRng, type Rng } from './rng';
@@ -34,7 +35,7 @@ describe('SlotGame', () => {
   it('paga el premio después de descontar la apuesta', () => {
     const game = new SlotGame(fixedRng(stopsWithTopRow('rocket', 'rocket', 'rocket')));
     const round = game.spin();
-    expect(round.wins).toContainEqual({ line: 1, symbol: 'rocket', amount: 500 });
+    expect(round.wins).toContainEqual({ line: 1, symbol: 'rocket', amount: PAYTABLE.rocket * 2 });
     expect(round.balanceAfterBet).toBe(990);
     expect(game.balance).toBe(990 + round.totalWin);
   });

@@ -2,13 +2,14 @@ import type { SymbolId } from './symbols';
 
 /**
  * Premio por 3 símbolos iguales en una línea, en veces la apuesta de esa línea.
- * Cuanto más raro es el símbolo, más paga. Valores provisionales hasta el paso de matemáticas.
+ * Cuanto más raro es el símbolo, más paga. Con estos valores el RTP es del 95,49 %:
+ * cualquier cambio lo altera, así que compruébalo con `npm run simulate`.
  */
 export const PAYTABLE: Readonly<Record<SymbolId, number>> = {
-  rocket: 250,
-  ufo: 100,
-  planet: 40,
-  comet: 30,
-  moon: 16,
-  star: 9,
+  rocket: 500,
+  ufo: 200,
+  comet: 100,
+  planet: 30,
+  moon: 12,
+  star: 6,
 };

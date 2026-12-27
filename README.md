@@ -20,6 +20,7 @@ npm run dev
 | --- | --- |
 | `npm run dev` | Servidor de desarrollo |
 | `npm test` | Ejecuta los tests |
+| `npm run simulate` | Calcula el retorno y simula 5 millones de tiradas |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Genera la versión de producción en `dist/` |
 | `npm run preview` | Sirve la versión de producción en local |
@@ -44,6 +45,7 @@ src/
   main.ts      Arranque de PixiJS y adaptación a la pantalla
   config/      Medidas, símbolos, tiras, líneas, pagos y apuestas
   logic/       RNG, premios, saldo y apuesta (sin nada visual)
+  math/        Cálculo exacto del retorno y simulador
   reels/       Ruedas, movimiento del giro y dibujo de los símbolos
   scenes/      Fondo de estrellas, máquina y líneas de premio
   ui/          Botones, saldo y apuesta
@@ -52,18 +54,38 @@ src/
 ## Premios
 
 Hay 5 líneas: las 3 horizontales y las 2 diagonales. Ganan 3 símbolos iguales en una línea,
-y el premio multiplica la apuesta de esa línea. Los valores son provisionales.
+y el premio multiplica la apuesta de esa línea.
 
 | Símbolo | Veces en cada tira | Premio |
 | --- | --- | --- |
-| Cohete | 2 de 24 | x250 |
-| Ovni | 3 de 24 | x100 |
-| Planeta | 4 de 24 | x40 |
-| Cometa | 4 de 24 | x30 |
-| Luna | 5 de 24 | x16 |
-| Estrella | 6 de 24 | x9 |
+| Cohete | 1 de 24 | x500 |
+| Ovni | 2 de 24 | x200 |
+| Cometa | 3 de 24 | x100 |
+| Planeta | 5 de 24 | x30 |
+| Luna | 6 de 24 | x12 |
+| Estrella | 7 de 24 | x6 |
 
 Los créditos son ficticios: se empieza con 1.000 y se recargan gratis al agotarse.
+
+## Matemáticas
+
+| | |
+| --- | --- |
+| Retorno al jugador (RTP) | 95,49 % |
+| Tiradas con premio | 25,2 % (1 de cada 4) |
+| Volatilidad (desviación típica) | 3,74 apuestas |
+| Premio máximo | 100 veces la apuesta total (1 de cada 2.765 tiradas) |
+
+El cálculo es exacto: recorre las 13.824 combinaciones de paradas. La simulación juega
+millones de tiradas con la misma lógica que el juego y sirve para confirmarlo:
+
+```bash
+npm run simulate                  # 5 millones de tiradas
+npm run simulate -- 20000000 7    # número de tiradas y semilla
+```
+
+El RTP es una media a muy largo plazo. En una partida de 200 tiradas con saldo para 100,
+unas 38 de cada 100 personas terminan ganando y el resto, perdiendo o igual.
 
 ## Hoja de ruta
 
@@ -71,7 +93,7 @@ Los créditos son ficticios: se empieza con 1.000 y se recargan gratis al agotar
 - [x] 2. Giro de las ruedas y botón de tirada
 - [x] 3. Resultado separado de la animación: RNG, tiras y tests
 - [x] 4. Líneas de premio, tabla de pagos, saldo y apuesta
-- [ ] 5. Matemáticas: RTP, volatilidad y simulación de millones de tiradas
+- [x] 5. Matemáticas: RTP, volatilidad y simulación de millones de tiradas
 - [ ] 6. Arte definitivo, animaciones de premio y sonido
 - [ ] 7. Servidor que decide el resultado de cada tirada
 - [ ] 8. Rendimiento, móviles, ampliar la integración continua y despliegue
