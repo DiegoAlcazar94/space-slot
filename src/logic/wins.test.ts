@@ -30,19 +30,23 @@ describe('findWins', () => {
 
   it('paga una horizontal y multiplica por la apuesta de línea', () => {
     const grid = screen(['star', 'ufo', 'moon'], ['rocket', 'rocket', 'rocket'], ['moon', 'star', 'ufo']);
-    expect(wins(grid, 5)).toEqual([{ line: 0, symbol: 'rocket', amount: 1250 }]);
+    expect(wins(grid, 5)).toEqual([{ line: 0, symbol: 'rocket', amount: PAYTABLE.rocket * 5 }]);
   });
 
   it('paga las dos diagonales a la vez', () => {
     const grid = screen(['moon', 'ufo', 'moon'], ['star', 'moon', 'comet'], ['moon', 'star', 'moon']);
     expect(wins(grid)).toEqual([
-      { line: 3, symbol: 'moon', amount: 16 },
-      { line: 4, symbol: 'moon', amount: 16 },
+      { line: 3, symbol: 'moon', amount: PAYTABLE.moon },
+      { line: 4, symbol: 'moon', amount: PAYTABLE.moon },
     ]);
   });
 
   it('paga las tres horizontales con símbolos distintos', () => {
     const grid = screen(['star', 'star', 'star'], ['ufo', 'ufo', 'ufo'], ['comet', 'comet', 'comet']);
-    expect(wins(grid).map((win) => win.amount)).toEqual([100, 9, 30]);
+    expect(wins(grid).map((win) => win.amount)).toEqual([
+      PAYTABLE.ufo,
+      PAYTABLE.star,
+      PAYTABLE.comet,
+    ]);
   });
 });

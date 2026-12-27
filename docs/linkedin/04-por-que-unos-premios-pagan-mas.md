@@ -3,13 +3,13 @@
 **Idea central:** lo que es difícil que salga paga más. Diseñar una slot es buscar ese equilibrio.
 
 ## Ganchos para elegir
-- «Tres cohetes en una línea salen 1 vez de cada 1.728. Por eso son el premio gordo.»
+- «Tres cohetes en una línea salen 1 vez de cada 13.824. Por eso son el premio gordo.»
 - «Mi slot ya da premios. Y elegir cuánto pagan me ha hecho pensar más que programarlos.»
 
 ## Puntos que contar
 - Hay 5 líneas donde se puede ganar: 3 horizontales y 2 diagonales. Hacen falta 3 símbolos iguales.
-- En una línea concreta, tres estrellas salen 1 vez de cada 64. Tres cohetes, 1 de cada 1.728.
-- Por eso las estrellas pagan 9 veces lo apostado en la línea, y los cohetes 250.
+- En una línea concreta, tres estrellas salen 1 vez de cada 40. Tres cohetes, 1 de cada 13.824.
+- Por eso las estrellas pagan 6 veces lo apostado en la línea, y los cohetes 500.
 - Si los premios son muy bajos, aburre. Si son muy altos, las cuentas no salen.
 - El juego usa créditos ficticios. Si se acaban, se recargan gratis.
 
@@ -27,5 +27,5 @@ Captura o vídeo de una tirada con dos líneas premiadas a la vez.
 ## Pregunta final
 ¿Qué prefieres: muchos premios pequeños o uno grande muy de vez en cuando?
 
-## Dato pendiente
-Los premios son provisionales. En el próximo paso calcularé cuánto devuelve la máquina a la larga: sirve para anunciar el post 5.
+## Enlace con el siguiente
+Anunciar el post 5: ¿cuánto devuelve la máquina a la larga?

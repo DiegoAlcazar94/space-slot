@@ -18,7 +18,7 @@ describe('tiras', () => {
       const counts = Object.fromEntries(
         SYMBOL_IDS.map((id) => [id, strip.filter((symbol) => symbol === id).length]),
       );
-      expect(counts).toEqual({ rocket: 2, ufo: 3, planet: 4, comet: 4, moon: 5, star: 6 });
+      expect(counts).toEqual({ rocket: 1, ufo: 2, comet: 3, planet: 5, moon: 6, star: 7 });
     },
   );
 
