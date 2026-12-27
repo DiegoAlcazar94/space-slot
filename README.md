@@ -42,19 +42,35 @@ se reserva para tests y simulaciones.
 ```text
 src/
   main.ts      Arranque de PixiJS y adaptación a la pantalla
-  config/      Medidas, símbolos, tiras y ajustes del giro
-  logic/       RNG, tiras y resultado de cada tirada (sin nada visual)
+  config/      Medidas, símbolos, tiras, líneas, pagos y apuestas
+  logic/       RNG, premios, saldo y apuesta (sin nada visual)
   reels/       Ruedas, movimiento del giro y dibujo de los símbolos
-  scenes/      Fondo de estrellas y máquina
-  ui/          Botón de tirada
+  scenes/      Fondo de estrellas, máquina y líneas de premio
+  ui/          Botones, saldo y apuesta
 ```
+
+## Premios
+
+Hay 5 líneas: las 3 horizontales y las 2 diagonales. Ganan 3 símbolos iguales en una línea,
+y el premio multiplica la apuesta de esa línea. Los valores son provisionales.
+
+| Símbolo | Veces en cada tira | Premio |
+| --- | --- | --- |
+| Cohete | 2 de 24 | x250 |
+| Ovni | 3 de 24 | x100 |
+| Planeta | 4 de 24 | x40 |
+| Cometa | 4 de 24 | x30 |
+| Luna | 5 de 24 | x16 |
+| Estrella | 6 de 24 | x9 |
+
+Los créditos son ficticios: se empieza con 1.000 y se recargan gratis al agotarse.
 
 ## Hoja de ruta
 
 - [x] 1. Base del proyecto, fondo espacial y 3 ruedas estáticas
 - [x] 2. Giro de las ruedas y botón de tirada
 - [x] 3. Resultado separado de la animación: RNG, tiras y tests
-- [ ] 4. Líneas de premio, tabla de pagos, saldo y apuesta
+- [x] 4. Líneas de premio, tabla de pagos, saldo y apuesta
 - [ ] 5. Matemáticas: RTP, volatilidad y simulación de millones de tiradas
 - [ ] 6. Arte definitivo, animaciones de premio y sonido
 - [ ] 7. Servidor que decide el resultado de cada tirada

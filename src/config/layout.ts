@@ -1,6 +1,6 @@
 /** Medidas en "unidades de diseño". La escena se escala después a cada pantalla. */
 export const DESIGN_WIDTH = 760;
-export const DESIGN_HEIGHT = 850;
+export const DESIGN_HEIGHT = 910;
 
 export const REEL_COUNT = 3;
 export const VISIBLE_ROWS = 3;
