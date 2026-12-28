@@ -26,6 +26,7 @@ npm run dev
 | `npm run preview` | Sirve la versión de producción en local |
 
 Para tirar, pulsa **GIRAR** o la barra espaciadora.
+Un premio de 20 veces la apuesta o más abre el cartel de gran premio: otra pulsación lo adelanta.
 
 En desarrollo, añade `?seed=42` a la dirección para repetir siempre las mismas tiradas.
 
@@ -49,7 +50,7 @@ src/
   logic/       RNG, premios, saldo y apuesta (sin nada visual)
   math/        Cálculo exacto del retorno y simulador
   reels/       Ruedas, movimiento del giro y símbolos
-  scenes/      Fondo, pantalla de carga, máquina y líneas de premio
+  scenes/      Fondo, pantalla de carga, máquina, celebraciones y líneas de premio
   ui/          Botones, saldo y apuesta
 ```
 

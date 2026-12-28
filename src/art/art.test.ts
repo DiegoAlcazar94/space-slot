@@ -26,7 +26,7 @@ describe('nombres de las imágenes', () => {
     const { urls, unknown } = matchArtFiles({
       'art/marcian.png': '/a.png',
       'art/martian.png.png': '/b.png',
-      'art/coin.png': '/c.png',
+      'art/display.png': '/c.png',
     });
     expect(urls).toEqual({});
     expect(unknown).toEqual(['marcian.png', 'martian.png.png']);

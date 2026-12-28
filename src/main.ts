@@ -49,7 +49,7 @@ async function start(): Promise<void> {
   const background = new Background(art);
   const characters = new Characters(art);
   const scene = new GameScene(new SlotGame(chooseRng()), art);
-  app.stage.addChild(background, characters, scene);
+  app.stage.addChild(background, characters, scene, scene.celebration);
 
   const layout = (): void => {
     const { width, height } = app.screen;
@@ -57,6 +57,7 @@ async function start(): Promise<void> {
     background.layout(width, height);
     characters.layout(screen.characters);
     scene.layout(screen.scene);
+    scene.celebration.layout(width, height, screen.scene);
   };
   layout();
   app.renderer.on('resize', layout);

@@ -9,6 +9,8 @@ export const ART_NAMES = [
   'logo',
   'character-alien',
   'character-astronaut',
+  'coin',
+  'big-win-banner',
 ] as const;
 
 /** Imágenes previstas que todavía no tienen sitio en la pantalla. */
@@ -18,8 +20,6 @@ const PLANNED_NAMES: readonly string[] = [
   'button-spin',
   'button-small',
   'display',
-  'coin',
-  'big-win-banner',
   'app-icon',
 ];
 
