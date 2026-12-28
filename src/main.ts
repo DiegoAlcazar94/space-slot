@@ -1,5 +1,6 @@
 import { Application } from 'pixi.js';
 import { hasArt, loadArt, type Art } from './art/loadArt';
+import { SoundPlayer } from './audio/SoundPlayer';
 import { createCryptoRng, createSeededRng, type Rng } from './logic/rng';
 import { SlotGame } from './logic/SlotGame';
 import { Background } from './scenes/Background';
@@ -7,6 +8,7 @@ import { Characters } from './scenes/Characters';
 import { GameScene } from './scenes/GameScene';
 import { LoadingScreen } from './scenes/LoadingScreen';
 import { layoutScreen } from './scenes/screenLayout';
+import { MuteButton } from './ui/MuteButton';
 
 /** En desarrollo, abrir el juego con `?seed=42` repite siempre las mismas tiradas. */
 function chooseRng(): Rng {
@@ -31,9 +33,25 @@ async function loadWithProgress(app: Application): Promise<Art> {
   return art;
 }
 
+/** Activa el audio con la primera pulsación y lo pausa al cambiar de pestaña. */
+function createSound(): SoundPlayer {
+  const sound = new SoundPlayer();
+  for (const event of ['pointerup', 'keydown'] as const) {
+    window.addEventListener(event, () => sound.unlock(), { capture: true });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) sound.suspend();
+    else sound.resume();
+  });
+  return sound;
+}
+
 async function start(): Promise<void> {
   const host = document.querySelector<HTMLDivElement>('#game');
   if (!host) throw new Error('No se encuentra el elemento #game');
+
+  // Antes que PixiJS: así, en la primera pulsación, el audio ya existe cuando responde el botón.
+  const sound = createSound();
 
   const app = new Application();
   await app.init({
@@ -48,8 +66,14 @@ async function start(): Promise<void> {
   const art = await loadWithProgress(app);
   const background = new Background(art);
   const characters = new Characters(art);
-  const scene = new GameScene(new SlotGame(chooseRng()), art);
-  app.stage.addChild(background, characters, scene, scene.celebration);
+  const scene = new GameScene(new SlotGame(chooseRng()), sound, art);
+  const toggleMuted = (): void => {
+    sound.toggleMuted();
+    muteButton.setMuted(sound.muted);
+  };
+  const muteButton = new MuteButton(sound.muted, toggleMuted);
+  // El altavoz va encima de todo: se puede silenciar también durante un gran premio.
+  app.stage.addChild(background, characters, scene, scene.celebration, muteButton);
 
   const layout = (): void => {
     const { width, height } = app.screen;
@@ -58,6 +82,7 @@ async function start(): Promise<void> {
     characters.layout(screen.characters);
     scene.layout(screen.scene);
     scene.celebration.layout(width, height, screen.scene);
+    muteButton.layout(width);
   };
   layout();
   app.renderer.on('resize', layout);
@@ -68,6 +93,7 @@ async function start(): Promise<void> {
   });
 
   window.addEventListener('keydown', (event) => {
+    if (event.code === 'KeyM' && !event.repeat) toggleMuted();
     if (event.code !== 'Space') return;
     event.preventDefault();
     if (!event.repeat) scene.act();

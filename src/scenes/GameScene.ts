@@ -1,5 +1,6 @@
 import { Container } from 'pixi.js';
 import type { Art } from '../art/loadArt';
+import type { SoundPlayer } from '../audio/SoundPlayer';
 import { AutoSpin } from '../logic/autoSpin';
 import type { SlotGame } from '../logic/SlotGame';
 import { WinCounter } from '../logic/winCounter';
@@ -37,6 +38,7 @@ export class GameScene extends Container {
 
   constructor(
     private readonly game: SlotGame,
+    private readonly sound: SoundPlayer,
     art: Art,
   ) {
     super();
@@ -66,6 +68,7 @@ export class GameScene extends Container {
 
     if (this.game.isBroke) {
       this.game.refill();
+      this.sound.play('click');
       this.refreshHud({ message: 'Créditos recargados' });
       return;
     }
@@ -82,7 +85,10 @@ export class GameScene extends Container {
     const round = this.game.spin();
     this.spinning = true;
     this.refreshHud({ message: 'Girando…', balance: round.balanceAfterBet });
-    await this.machine.spinTo(round.stops);
+    void this.sound.startSpin();
+    // Cada rueda suena un poco más aguda que la anterior.
+    await this.machine.spinTo(round.stops, (reel) => this.sound.play('reelStop', 1 + reel * 0.15));
+    this.sound.stopSpin();
     this.spinning = false;
 
     this.machine.showWins(round.wins);
@@ -91,6 +97,7 @@ export class GameScene extends Container {
       // Un premio grande merece la atención del jugador: la tanda termina aquí.
       if (this.counter.level !== 'normal') this.auto.stop();
       this.celebration.start(this.counter.level);
+      this.sound.startWin(this.counter.level);
       this.showCounter(this.counter);
     } else {
       this.refreshHud({ message: 'Sin premio esta vez' });
@@ -102,7 +109,8 @@ export class GameScene extends Container {
     if (this.counter) {
       this.counter.advance(deltaMS);
       this.showCounter(this.counter);
-      if (!this.counter.isCounting) this.celebration.stopRain();
+      if (this.counter.isCounting) this.sound.coin();
+      else this.celebration.stopRain();
       if (this.counter.isDone) this.finishCelebration();
     }
     this.celebration.update(deltaMS);
@@ -123,6 +131,7 @@ export class GameScene extends Container {
       this.stopAuto();
     } else if (!this.spinning && this.game.canSpin) {
       this.autoMenuOpen = !this.autoMenuOpen;
+      this.sound.play('click');
       this.refreshHud(this.status);
     }
   }
@@ -145,6 +154,7 @@ export class GameScene extends Container {
     this.autoMenuOpen = false;
     this.finishCelebration();
     this.game.changeBet(step);
+    this.sound.play('click');
     this.refreshHud({ message: 'Elige tu apuesta y gira' });
   }
 
@@ -161,6 +171,7 @@ export class GameScene extends Container {
   private finishCelebration(): void {
     this.counter = null;
     this.celebration.stop();
+    this.sound.stopWin();
   }
 
   private refreshHud(status: Status): void {

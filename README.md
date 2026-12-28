@@ -31,6 +31,8 @@ Un premio de 20 veces la apuesta o más abre el cartel de gran premio: otra puls
 **AUTO** deja elegir 10, 20, 50 o infinitas tiradas seguidas. Se detiene con **PARAR**, con la barra espaciadora, al salir un
 gran premio o si no queda saldo para la apuesta. Las opciones están en `src/config/autoSpin.ts`.
 
+El altavoz de la esquina, o la tecla **M**, quita y pone el sonido.
+
 En desarrollo, añade `?seed=42` a la dirección para repetir siempre las mismas tiradas.
 
 ## Cómo se decide una tirada
@@ -48,6 +50,7 @@ se reserva para tests y simulaciones.
 src/
   main.ts      Arranque de PixiJS y adaptación a la pantalla
   art/         Carga y medida de las imágenes
+  audio/       Efectos de sonido, creados por código
   assets/art/  Imágenes del juego (ver su propio README)
   config/      Medidas, símbolos, tiras, líneas, pagos y apuestas
   logic/       RNG, premios, saldo y apuesta (sin nada visual)

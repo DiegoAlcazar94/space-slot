@@ -50,14 +50,20 @@ export class SlotMachine extends Container {
     this.addChild(this.winLines, createTitle(art));
   }
 
-  /** Gira todas las ruedas hasta sus paradas. Termina cuando la última queda quieta. */
-  async spinTo(stops: readonly number[]): Promise<void> {
+  /**
+   * Gira todas las ruedas hasta sus paradas y avisa cada vez que una se detiene.
+   * Termina cuando la última queda quieta.
+   */
+  async spinTo(
+    stops: readonly number[],
+    onReelStop: (index: number) => void,
+  ): Promise<void> {
     this.winLines.show([]);
     await Promise.all(
       this.reels.map((reel, index) => {
         // Cada rueda recorre más filas que la anterior, y por eso paran de izquierda a derecha.
         const fillerRows = BASE_FILLER_ROWS + index * EXTRA_FILLER_ROWS_PER_REEL;
-        return reel.spin(stops[index]!, fillerRows);
+        return reel.spin(stops[index]!, fillerRows).then(() => onReelStop(index));
       }),
     );
   }

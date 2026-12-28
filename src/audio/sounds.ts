@@ -1,0 +1,115 @@
+/** Un tono de sintetizador. Tiempos en segundos desde que empieza el efecto. */
+export interface Tone {
+  wave: OscillatorType;
+  /** Frecuencia inicial, en hercios. */
+  from: number;
+  /** Frecuencia final, si el tono se desliza. */
+  to?: number;
+  start: number;
+  length: number;
+  /** De 0 a 1. */
+  volume: number;
+}
+
+const NOTE = {
+  G4: 392,
+  C5: 523.25,
+  E5: 659.25,
+  G5: 783.99,
+  A5: 880,
+  C6: 1046.5,
+  E6: 1318.5,
+  G6: 1568,
+};
+
+/** Notas seguidas, una cada `step` segundos. */
+function melody(notes: readonly number[], step: number, length: number, volume: number, start = 0): Tone[] {
+  return notes.map((from, i) => ({ wave: 'square', from, start: start + i * step, length, volume }));
+}
+
+/** El silbido que sube y baja de los platillos volantes de las películas antiguas. */
+function saucerWail(start: number): Tone[] {
+  return [
+    { wave: 'sine', from: 500, to: 1100, start, length: 0.45, volume: 0.22 },
+    { wave: 'sine', from: 1100, to: 500, start: start + 0.45, length: 0.45, volume: 0.22 },
+  ];
+}
+
+const { G4, C5, E5, G5, A5, C6, E6, G6 } = NOTE;
+
+/** Efectos hechos con tonos simples, como los de las máquinas recreativas. */
+export const SOUNDS = {
+  click: [{ wave: 'square', from: 700, to: 900, start: 0, length: 0.05, volume: 0.12 }],
+  spinStart: [{ wave: 'sawtooth', from: 180, to: 900, start: 0, length: 0.28, volume: 0.14 }],
+  reelStop: [
+    { wave: 'triangle', from: 320, to: 110, start: 0, length: 0.13, volume: 0.6 },
+    { wave: 'square', from: 520, start: 0, length: 0.05, volume: 0.1 },
+  ],
+  coin: [
+    { wave: 'square', from: 1480, start: 0, length: 0.03, volume: 0.06 },
+    { wave: 'square', from: 1975, start: 0.03, length: 0.05, volume: 0.06 },
+  ],
+  winNormal: melody([C5, E5, G5, C6], 0.09, 0.14, 0.16),
+  winBig: [
+    ...melody([G4, C5, E5, G5, E5, G5], 0.12, 0.16, 0.17),
+    ...melody([C5, E5, G5, C6], 0, 0.8, 0.07, 0.78),
+    ...saucerWail(1.6),
+  ],
+  winJackpot: [
+    ...melody([G4, C5, E5, G5, E5, G5], 0.12, 0.16, 0.17),
+    ...melody([A5, G5, A5, C6, A5, C6], 0.12, 0.16, 0.17, 0.78),
+    ...saucerWail(1.6),
+    ...melody([C6, E6, C6, E6, G6], 0.12, 0.16, 0.15, 2.55),
+    ...melody([C5, E5, G5, C6], 0, 1.3, 0.07, 3.2),
+  ],
+} satisfies Record<string, Tone[]>;
+
+export type SoundName = keyof typeof SOUNDS;
+
+/** Tiempo de subida y bajada del volumen: sin él, cada nota haría un chasquido. */
+const EDGE = 0.006;
+
+/** Programa un efecto en `output`. `pitch` lo hace más agudo (más de 1) o más grave. */
+export function scheduleSound(output: AudioNode, name: SoundName, when: number, pitch = 1): void {
+  const tones: readonly Tone[] = SOUNDS[name];
+  for (const { wave, from, to = from, start, length, volume } of tones) {
+    const begin = when + start;
+    const end = begin + length;
+    const oscillator = new OscillatorNode(output.context, { type: wave, frequency: from * pitch });
+    oscillator.frequency.setValueAtTime(from * pitch, begin);
+    oscillator.frequency.exponentialRampToValueAtTime(to * pitch, end);
+
+    const envelope = new GainNode(output.context, { gain: 0 });
+    envelope.gain.setValueAtTime(0, begin);
+    envelope.gain.linearRampToValueAtTime(volume, begin + EDGE);
+    envelope.gain.setValueAtTime(volume, begin + length * 0.4);
+    envelope.gain.linearRampToValueAtTime(0, end);
+
+    oscillator.connect(envelope).connect(output);
+    oscillator.start(begin);
+    oscillator.stop(end);
+  }
+}
+
+/** Zumbido ondulante que suena mientras giran las ruedas. Devuelve cómo pararlo. */
+export function startSpinHum(output: AudioNode, when: number): (at: number) => void {
+  const { context } = output;
+  const hum = new OscillatorNode(context, { type: 'triangle', frequency: 260 });
+  const wobble = new OscillatorNode(context, { type: 'sine', frequency: 11 });
+  const depth = new GainNode(context, { gain: 45 });
+  const volume = new GainNode(context, { gain: 0 });
+  volume.gain.setValueAtTime(0, when);
+  volume.gain.linearRampToValueAtTime(0.1, when + 0.25);
+
+  wobble.connect(depth).connect(hum.frequency);
+  hum.connect(volume).connect(output);
+  hum.start(when);
+  wobble.start(when);
+
+  return (at) => {
+    volume.gain.cancelScheduledValues(at);
+    volume.gain.setTargetAtTime(0, at, 0.03);
+    hum.stop(at + 0.25);
+    wobble.stop(at + 0.25);
+  };
+}
