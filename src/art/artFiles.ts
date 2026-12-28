@@ -7,12 +7,12 @@ export const ART_NAMES = [
   'background-portrait',
   'frame',
   'logo',
+  'character-alien',
+  'character-astronaut',
 ] as const;
 
 /** Imágenes previstas que todavía no tienen sitio en la pantalla. */
 const PLANNED_NAMES: readonly string[] = [
-  'character-astronaut',
-  'character-alien',
   'side-panel',
   'control-bar',
   'button-spin',

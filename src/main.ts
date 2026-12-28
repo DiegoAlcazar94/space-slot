@@ -3,8 +3,10 @@ import { hasArt, loadArt, type Art } from './art/loadArt';
 import { createCryptoRng, createSeededRng, type Rng } from './logic/rng';
 import { SlotGame } from './logic/SlotGame';
 import { Background } from './scenes/Background';
+import { Characters } from './scenes/Characters';
 import { GameScene } from './scenes/GameScene';
 import { LoadingScreen } from './scenes/LoadingScreen';
+import { layoutScreen } from './scenes/screenLayout';
 
 /** En desarrollo, abrir el juego con `?seed=42` repite siempre las mismas tiradas. */
 function chooseRng(): Rng {
@@ -45,12 +47,16 @@ async function start(): Promise<void> {
 
   const art = await loadWithProgress(app);
   const background = new Background(art);
+  const characters = new Characters(art);
   const scene = new GameScene(new SlotGame(chooseRng()), art);
-  app.stage.addChild(background, scene);
+  app.stage.addChild(background, characters, scene);
 
   const layout = (): void => {
-    background.layout(app.screen.width, app.screen.height);
-    scene.layout(app.screen.width, app.screen.height);
+    const { width, height } = app.screen;
+    const screen = layoutScreen(width, height, !characters.isEmpty);
+    background.layout(width, height);
+    characters.layout(screen.characters);
+    scene.layout(screen.scene);
   };
   layout();
   app.renderer.on('resize', layout);

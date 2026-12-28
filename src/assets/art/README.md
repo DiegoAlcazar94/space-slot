@@ -19,17 +19,19 @@ Sirven PNG, WebP y JPG, pero solo PNG y WebP admiten transparencia.
 | `background-portrait.png` | Fondo vertical, para móvil | Opaco |
 | `frame.png` | Marco de la máquina, con el hueco central vacío | Transparente |
 | `logo.png` | Título | Transparente |
+| `character-alien.webp` | Alienígena, a la izquierda | Transparente |
+| `character-astronaut.webp` | Astronauta, a la derecha | Transparente |
 
 ## Previstas, todavía sin colocar
 
-Puedes guardarlas ya, pero aún no se verán: `character-astronaut`, `character-alien`,
-`side-panel`, `control-bar`, `button-spin`, `button-small`, `display`, `coin`,
-`big-win-banner` y `app-icon`.
+Puedes guardarlas ya, pero aún no se verán: `side-panel`, `control-bar`,
+`button-spin`, `button-small`, `display`, `coin`, `big-win-banner` y `app-icon`.
 
 ## Qué hace el juego por ti
 
-- Recorta los márgenes transparentes de los símbolos y del logo, y los ajusta a su sitio.
+- Recorta los márgenes transparentes de símbolos, logo y personajes, y los ajusta a su sitio.
 - Busca el hueco del marco y lo hace coincidir con las ruedas.
+- Pone a los personajes a los lados de la máquina o, en una pantalla vertical, encima.
 - Elige el fondo horizontal o vertical según la pantalla. Con uno solo, lo usa siempre.
 
 ## Si una imagen no aparece

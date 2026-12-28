@@ -1,9 +1,9 @@
 import { Container } from 'pixi.js';
 import type { Art } from '../art/loadArt';
-import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../config/layout';
 import type { SlotGame } from '../logic/SlotGame';
 import { Hud } from '../ui/Hud';
 import { formatCredits } from '../ui/textStyle';
+import type { ScreenLayout } from './screenLayout';
 import { SlotMachine } from './SlotMachine';
 
 const HUD_Y = 690;
@@ -58,14 +58,9 @@ export class GameScene extends Container {
     this.machine.update(deltaMS);
   }
 
-  /** Escala el juego para que quepa entero, manteniendo la proporción, y lo centra. */
-  layout(screenWidth: number, screenHeight: number): void {
-    const scale = Math.min(screenWidth / DESIGN_WIDTH, screenHeight / DESIGN_HEIGHT);
+  layout({ x, y, scale }: ScreenLayout['scene']): void {
     this.scale.set(scale);
-    this.position.set(
-      (screenWidth - DESIGN_WIDTH * scale) / 2,
-      (screenHeight - DESIGN_HEIGHT * scale) / 2,
-    );
+    this.position.set(x, y);
   }
 
   private changeBet(step: 1 | -1): void {
