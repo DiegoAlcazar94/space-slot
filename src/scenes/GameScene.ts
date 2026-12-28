@@ -1,5 +1,6 @@
 import { Container } from 'pixi.js';
 import type { Art } from '../art/loadArt';
+import { AutoSpin } from '../logic/autoSpin';
 import type { SlotGame } from '../logic/SlotGame';
 import { WinCounter } from '../logic/winCounter';
 import { Hud } from '../ui/Hud';
@@ -10,17 +11,27 @@ import { WinCelebration } from './WinCelebration';
 
 const HUD_Y = 690;
 
+interface Status {
+  message: string;
+  /** Saldo que se enseña, si no es el definitivo. */
+  balance?: number;
+  highlight?: boolean;
+}
+
 /** Une las reglas del juego con lo que se ve: máquina, saldo y botones. */
 export class GameScene extends Container {
   private readonly machine: SlotMachine;
   private readonly hud = new Hud({
-    onAction: () => void this.act(),
+    onAction: () => this.act(),
+    onAuto: () => this.toggleAuto(),
     onChangeBet: (step) => this.changeBet(step),
   });
   /** Va aparte de la escena porque cubre toda la pantalla, no solo la máquina. */
   readonly celebration: WinCelebration;
   private spinning = false;
   private counter: WinCounter | null = null;
+  private readonly auto = new AutoSpin();
+  private status: Status = { message: '' };
 
   constructor(
     private readonly game: SlotGame,
@@ -28,17 +39,21 @@ export class GameScene extends Container {
   ) {
     super();
     this.machine = new SlotMachine(art);
-    this.celebration = new WinCelebration(art, () => void this.act());
+    this.celebration = new WinCelebration(art, () => this.act());
     this.hud.y = HUD_Y;
     this.addChild(this.machine, this.hud);
-    this.refreshHud('¡Buena suerte!');
+    this.refreshHud({ message: '¡Buena suerte!' });
   }
 
   /**
    * Acción principal, con el botón o la barra espaciadora: tirar, o recargar si no hay saldo.
-   * Con el cartel de gran premio abierto, lo adelanta en vez de tirar.
+   * Con el cartel de gran premio abierto, lo adelanta. En automático, detiene la tanda.
    */
-  async act(): Promise<void> {
+  act(): void {
+    if (this.auto.isActive) {
+      this.stopAuto();
+      return;
+    }
     if (this.spinning) return;
     if (this.counter && this.counter.level !== 'normal') {
       this.counter.skip();
@@ -48,26 +63,34 @@ export class GameScene extends Container {
 
     if (this.game.isBroke) {
       this.game.refill();
-      this.refreshHud('Créditos recargados');
+      this.refreshHud({ message: 'Créditos recargados' });
       return;
     }
+    void this.play();
+  }
+
+  /** Juega una tirada, a mano o en automático. */
+  private async play(): Promise<void> {
     if (!this.game.canSpin) return;
+    this.finishCelebration();
 
     // Premios y saldo ya están decididos aquí. Lo que sigue solo los enseña a su tiempo.
     const { totalBet } = this.game;
     const round = this.game.spin();
     this.spinning = true;
-    this.refreshHud('Girando…', { balance: round.balanceAfterBet });
+    this.refreshHud({ message: 'Girando…', balance: round.balanceAfterBet });
     await this.machine.spinTo(round.stops);
     this.spinning = false;
 
     this.machine.showWins(round.wins);
     if (round.totalWin > 0) {
       this.counter = new WinCounter(round.totalWin, totalBet);
+      // Un premio grande merece la atención del jugador: la tanda termina aquí.
+      if (this.counter.level !== 'normal') this.auto.stop();
       this.celebration.start(this.counter.level);
       this.showCounter(this.counter);
     } else {
-      this.refreshHud('Sin premio esta vez');
+      this.refreshHud({ message: 'Sin premio esta vez' });
     }
   }
 
@@ -80,6 +103,10 @@ export class GameScene extends Container {
       if (this.counter.isDone) this.finishCelebration();
     }
     this.celebration.update(deltaMS);
+
+    if (this.spinning || this.counter || !this.auto.isActive) return;
+    if (!this.game.canSpin) this.stopAuto();
+    else if (this.auto.isDue(deltaMS)) void this.play();
   }
 
   layout({ x, y, scale }: ScreenLayout['scene']): void {
@@ -87,17 +114,33 @@ export class GameScene extends Container {
     this.position.set(x, y);
   }
 
+  private toggleAuto(): void {
+    if (this.auto.isActive) {
+      this.stopAuto();
+    } else if (!this.spinning && this.game.canSpin) {
+      this.finishCelebration();
+      this.auto.start();
+    }
+  }
+
+  /** No interrumpe la tirada en marcha: ya está jugada y termina con normalidad. */
+  private stopAuto(): void {
+    this.auto.stop();
+    this.refreshHud(this.status);
+  }
+
   private changeBet(step: 1 | -1): void {
-    if (this.spinning) return;
+    if (this.spinning || this.auto.isActive) return;
     this.finishCelebration();
     this.game.changeBet(step);
-    this.refreshHud('Elige tu apuesta y gira');
+    this.refreshHud({ message: 'Elige tu apuesta y gira' });
   }
 
   /** El saldo sube a la vez que el contador, aunque el premio ya esté pagado. */
   private showCounter({ shown, total }: WinCounter): void {
     this.celebration.setAmount(shown);
-    this.refreshHud(`¡Premio! +${formatCredits(shown)}`, {
+    this.refreshHud({
+      message: `¡Premio! +${formatCredits(shown)}`,
       balance: this.game.balance - total + shown,
       highlight: true,
     });
@@ -108,9 +151,12 @@ export class GameScene extends Container {
     this.celebration.stop();
   }
 
-  private refreshHud(message: string, { balance = this.game.balance, highlight = false } = {}): void {
+  private refreshHud(status: Status): void {
+    this.status = status;
+    const { message, balance = this.game.balance, highlight = false } = status;
     const { isBroke, canSpin, totalBet } = this.game;
-    const idle = !this.spinning;
+    const auto = this.auto.isActive;
+    const idle = !this.spinning && !auto;
     const needsLowerBet = idle && !isBroke && !canSpin;
 
     // Un premio se anuncia siempre, aunque con lo que queda no llegue para repetir la apuesta.
@@ -123,7 +169,14 @@ export class GameScene extends Container {
       highlight,
       balance,
       totalBet,
-      action: { label: idle && isBroke ? 'RECARGAR' : 'GIRAR', enabled: idle && (isBroke || canSpin) },
+      action: {
+        label: auto ? 'PARAR' : idle && isBroke ? 'RECARGAR' : 'GIRAR',
+        enabled: auto || (idle && (isBroke || canSpin)),
+      },
+      auto: {
+        label: auto ? String(this.auto.remaining) : 'AUTO',
+        enabled: auto || (idle && canSpin),
+      },
       canLowerBet: idle && this.game.canChangeBet(-1),
       canRaiseBet: idle && this.game.canChangeBet(1),
     });

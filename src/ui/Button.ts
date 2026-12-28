@@ -22,7 +22,7 @@ export class Button extends Container {
   constructor({ label, width, height, fontSize, onPress }: ButtonOptions) {
     super();
 
-    this.maxLabelWidth = width - 44;
+    this.maxLabelWidth = Math.max(width - 44, width * 0.74);
     const radius = Math.min(width, height) / 2;
     const shadow = new Graphics()
       .roundRect(-width / 2, -height / 2 + 8, width, height, radius)

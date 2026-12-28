@@ -28,6 +28,9 @@ npm run dev
 Para tirar, pulsa **GIRAR** o la barra espaciadora.
 Un premio de 20 veces la apuesta o más abre el cartel de gran premio: otra pulsación lo adelanta.
 
+**AUTO** hace 10 tiradas seguidas. Se detiene con **PARAR**, con la barra espaciadora, al salir un
+gran premio o si no queda saldo para la apuesta. El número se cambia en `src/config/autoSpin.ts`.
+
 En desarrollo, añade `?seed=42` a la dirección para repetir siempre las mismas tiradas.
 
 ## Cómo se decide una tirada

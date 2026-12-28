@@ -70,7 +70,7 @@ async function start(): Promise<void> {
   window.addEventListener('keydown', (event) => {
     if (event.code !== 'Space') return;
     event.preventDefault();
-    if (!event.repeat) void scene.act();
+    if (!event.repeat) scene.act();
   });
 }
 
