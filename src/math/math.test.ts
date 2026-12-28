@@ -8,11 +8,11 @@ import { simulateSessions, simulateSpins } from './simulation';
 describe('analyze', () => {
   it('coincide con una máquina calculada a mano', () => {
     // Una sola línea y 3 paradas por rueda: cada símbolo gana 1 de cada 27 veces.
-    const strip: SymbolId[] = ['star', 'moon', 'ufo'];
+    const strip: SymbolId[] = ['planet', 'rocket', 'saucer'];
     const model: MathModel = {
       strips: [strip, strip, strip],
       paylines: [[1, 1, 1]],
-      paytable: { ...GAME_MODEL.paytable, star: 9, moon: 6, ufo: 3 },
+      paytable: { ...GAME_MODEL.paytable, planet: 9, rocket: 6, saucer: 3 },
     };
     const stats = analyze(model);
     expect(stats.combinations).toBe(27);
@@ -52,7 +52,7 @@ describe('matemáticas del juego', () => {
 
   it('ninguna partida gasta más de lo que tiene', () => {
     const result = simulateSessions(
-      { ...GAME_MODEL, paylines: [[1, 1, 1]], paytable: { rocket: 0, planet: 0, ufo: 0, star: 0, moon: 0, comet: 0 } },
+      { ...GAME_MODEL, paylines: [[1, 1, 1]], paytable: { martian: 0, helmet: 0, saucer: 0, planet: 0, rocket: 0, 'ray-gun': 0 } },
       createSeededRng(1),
       { sessions: 10, spins: 50, bankroll: 20 },
     );

@@ -1,0 +1,39 @@
+# Imágenes del juego
+
+Guarda aquí cada imagen con el nombre exacto de la tabla. Con `npm run dev` abierto, el juego se
+recarga solo y la muestra. Las que falten se ven con un dibujo provisional.
+
+Sirven PNG, WebP y JPG, pero solo PNG y WebP admiten transparencia.
+
+## Ya se usan
+
+| Archivo | Qué es | Fondo |
+| --- | --- | --- |
+| `martian.png` | Marciano (x500) | Transparente |
+| `saucer.png` | Platillo volante (x200) | Transparente |
+| `ray-gun.png` | Pistola láser (x100) | Transparente |
+| `helmet.png` | Casco (x30) | Transparente |
+| `rocket.png` | Cohete (x12) | Transparente |
+| `planet.png` | Planeta (x6) | Transparente |
+| `background-landscape.png` | Fondo horizontal | Opaco |
+| `background-portrait.png` | Fondo vertical, para móvil | Opaco |
+| `frame.png` | Marco de la máquina, con el hueco central vacío | Transparente |
+| `logo.png` | Título | Transparente |
+
+## Previstas, todavía sin colocar
+
+Puedes guardarlas ya, pero aún no se verán: `character-astronaut`, `character-alien`,
+`side-panel`, `control-bar`, `button-spin`, `button-small`, `display`, `coin`,
+`big-win-banner` y `app-icon`.
+
+## Qué hace el juego por ti
+
+- Recorta los márgenes transparentes de los símbolos y del logo, y los ajusta a su sitio.
+- Busca el hueco del marco y lo hace coincidir con las ruedas.
+- Elige el fondo horizontal o vertical según la pantalla. Con uno solo, lo usa siempre.
+
+## Si una imagen no aparece
+
+- Revisa el nombre. Windows puede ocultar la extensión y dejar `martian.png.png`.
+- Abre la consola del navegador (F12): los avisos empiezan por `[arte]`.
+- Si se ve un rectángulo blanco o de cuadros alrededor, la imagen no tiene transparencia real.

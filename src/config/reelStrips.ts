@@ -3,28 +3,28 @@ import type { ReelStrip } from '../logic/strip';
 /**
  * Tira de cada rueda, de arriba abajo. Cada una de las 24 posiciones sale con la misma
  * probabilidad, así que un símbolo es más raro cuantas menos veces aparece:
- * cohete 1, ovni 2, cometa 3, planeta 5, luna 6 y estrella 7.
+ * marciano 1, platillo 2, pistola 3, casco 5, cohete 6 y planeta 7.
  *
  * Cualquier cambio aquí altera el RTP: compruébalo con `npm run simulate`.
  */
 export const REEL_STRIPS: readonly ReelStrip[] = [
   [
-    'star', 'planet', 'moon', 'star', 'planet', 'comet',
-    'moon', 'star', 'comet', 'ufo', 'planet', 'star',
-    'moon', 'ufo', 'star', 'planet', 'moon', 'star',
-    'rocket', 'planet', 'moon', 'star', 'comet', 'moon',
+    'planet', 'helmet', 'rocket', 'planet', 'helmet', 'ray-gun',
+    'rocket', 'planet', 'ray-gun', 'saucer', 'helmet', 'planet',
+    'rocket', 'saucer', 'planet', 'helmet', 'rocket', 'planet',
+    'martian', 'helmet', 'rocket', 'planet', 'ray-gun', 'rocket',
   ],
   [
-    'star', 'comet', 'planet', 'star', 'moon', 'planet',
-    'star', 'moon', 'comet', 'star', 'moon', 'planet',
-    'star', 'moon', 'rocket', 'star', 'moon', 'planet',
-    'ufo', 'star', 'planet', 'comet', 'ufo', 'moon',
+    'planet', 'ray-gun', 'helmet', 'planet', 'rocket', 'helmet',
+    'planet', 'rocket', 'ray-gun', 'planet', 'rocket', 'helmet',
+    'planet', 'rocket', 'martian', 'planet', 'rocket', 'helmet',
+    'saucer', 'planet', 'helmet', 'ray-gun', 'saucer', 'rocket',
   ],
   [
-    'rocket', 'moon', 'star', 'ufo', 'moon', 'star',
-    'planet', 'comet', 'star', 'moon', 'planet', 'star',
-    'moon', 'comet', 'planet', 'moon', 'star', 'planet',
-    'comet', 'ufo', 'star', 'planet', 'moon', 'star',
+    'martian', 'rocket', 'planet', 'saucer', 'rocket', 'planet',
+    'helmet', 'ray-gun', 'planet', 'rocket', 'helmet', 'planet',
+    'rocket', 'ray-gun', 'helmet', 'rocket', 'planet', 'helmet',
+    'ray-gun', 'saucer', 'planet', 'helmet', 'rocket', 'planet',
   ],
 ];
 

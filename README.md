@@ -43,13 +43,20 @@ se reserva para tests y simulaciones.
 ```text
 src/
   main.ts      Arranque de PixiJS y adaptación a la pantalla
+  art/         Carga y medida de las imágenes
+  assets/art/  Imágenes del juego (ver su propio README)
   config/      Medidas, símbolos, tiras, líneas, pagos y apuestas
   logic/       RNG, premios, saldo y apuesta (sin nada visual)
   math/        Cálculo exacto del retorno y simulador
-  reels/       Ruedas, movimiento del giro y dibujo de los símbolos
-  scenes/      Fondo de estrellas, máquina y líneas de premio
+  reels/       Ruedas, movimiento del giro y símbolos
+  scenes/      Fondo, pantalla de carga, máquina y líneas de premio
   ui/          Botones, saldo y apuesta
 ```
+
+## Imágenes
+
+Guarda cada imagen en [`src/assets/art/`](src/assets/art/README.md) con el nombre acordado y el
+juego la usará. Mientras falte, se ve un dibujo provisional hecho por código.
 
 ## Premios
 
@@ -58,12 +65,12 @@ y el premio multiplica la apuesta de esa línea.
 
 | Símbolo | Veces en cada tira | Premio |
 | --- | --- | --- |
-| Cohete | 1 de 24 | x500 |
-| Ovni | 2 de 24 | x200 |
-| Cometa | 3 de 24 | x100 |
-| Planeta | 5 de 24 | x30 |
-| Luna | 6 de 24 | x12 |
-| Estrella | 7 de 24 | x6 |
+| Marciano | 1 de 24 | x500 |
+| Platillo volante | 2 de 24 | x200 |
+| Pistola láser | 3 de 24 | x100 |
+| Casco | 5 de 24 | x30 |
+| Cohete | 6 de 24 | x12 |
+| Planeta | 7 de 24 | x6 |
 
 Los créditos son ficticios: se empieza con 1.000 y se recargan gratis al agotarse.
 

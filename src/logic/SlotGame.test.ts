@@ -33,9 +33,9 @@ describe('SlotGame', () => {
   });
 
   it('paga el premio después de descontar la apuesta', () => {
-    const game = new SlotGame(fixedRng(stopsWithTopRow('rocket', 'rocket', 'rocket')));
+    const game = new SlotGame(fixedRng(stopsWithTopRow('martian', 'martian', 'martian')));
     const round = game.spin();
-    expect(round.wins).toContainEqual({ line: 1, symbol: 'rocket', amount: PAYTABLE.rocket * 2 });
+    expect(round.wins).toContainEqual({ line: 1, symbol: 'martian', amount: PAYTABLE.martian * 2 });
     expect(round.balanceAfterBet).toBe(990);
     expect(game.balance).toBe(990 + round.totalWin);
   });

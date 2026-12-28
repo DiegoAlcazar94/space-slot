@@ -18,7 +18,7 @@ describe('tiras', () => {
       const counts = Object.fromEntries(
         SYMBOL_IDS.map((id) => [id, strip.filter((symbol) => symbol === id).length]),
       );
-      expect(counts).toEqual({ rocket: 1, ufo: 2, comet: 3, planet: 5, moon: 6, star: 7 });
+      expect(counts).toEqual({ martian: 1, saucer: 2, 'ray-gun': 3, helmet: 5, rocket: 6, planet: 7 });
     },
   );
 
@@ -32,10 +32,10 @@ describe('tiras', () => {
   );
 
   it('son circulares en los dos sentidos', () => {
-    const strip = ['rocket', 'ufo', 'star', 'moon'] as const;
-    expect(visibleSymbols(strip, 3, 3)).toEqual(['moon', 'rocket', 'ufo']);
-    expect(symbolAt(strip, -1)).toBe('moon');
-    expect(symbolAt(strip, -5)).toBe('moon');
+    const strip = ['martian', 'saucer', 'planet', 'rocket'] as const;
+    expect(visibleSymbols(strip, 3, 3)).toEqual(['rocket', 'martian', 'saucer']);
+    expect(symbolAt(strip, -1)).toBe('rocket');
+    expect(symbolAt(strip, -5)).toBe('rocket');
   });
 });
 

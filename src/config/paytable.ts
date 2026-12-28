@@ -6,10 +6,10 @@ import type { SymbolId } from './symbols';
  * cualquier cambio lo altera, así que compruébalo con `npm run simulate`.
  */
 export const PAYTABLE: Readonly<Record<SymbolId, number>> = {
-  rocket: 500,
-  ufo: 200,
-  comet: 100,
-  planet: 30,
-  moon: 12,
-  star: 6,
+  martian: 500,
+  saucer: 200,
+  'ray-gun': 100,
+  helmet: 30,
+  rocket: 12,
+  planet: 6,
 };

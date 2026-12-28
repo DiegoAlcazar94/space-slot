@@ -1,10 +1,11 @@
 import { Container, Graphics } from 'pixi.js';
+import type { Art } from '../art/loadArt';
 import { REEL_WIDTH, SYMBOL_SIZE, VISIBLE_ROWS } from '../config/layout';
 import type { SymbolId } from '../config/symbols';
 import { visibleSymbols, type ReelStrip } from '../logic/strip';
 import { spinDuration, spinPosition } from './spinMotion';
 import { buildSpinTape } from './spinTape';
-import { symbolContexts } from './symbolContexts';
+import { SymbolView } from './SymbolView';
 
 const PULSE_PERIOD_MS = 700;
 const PULSE_SCALE = 0.1;
@@ -23,16 +24,17 @@ interface Spin {
  * casillas que se ven (más una que asoma por arriba) y se reutilizan durante todo el giro.
  */
 export class Reel extends Container {
-  private readonly cells: Graphics[] = [];
+  private readonly cells: SymbolView[] = [];
   /** Símbolos de abajo arriba: el índice 0 es la fila inferior antes de girar. */
   private tape: SymbolId[];
   private spinState: Spin | null = null;
-  private winningCells: Graphics[] = [];
+  private winningCells: SymbolView[] = [];
   private pulseTime = 0;
 
   constructor(
     private readonly symbolStrip: ReelStrip,
     initialStop: number,
+    art: Art,
   ) {
     super();
 
@@ -43,7 +45,7 @@ export class Reel extends Container {
 
     this.tape = visibleSymbols(symbolStrip, initialStop, VISIBLE_ROWS).reverse();
     for (let i = 0; i < VISIBLE_ROWS + 1; i++) {
-      const cell = new Graphics();
+      const cell = new SymbolView(art);
       cell.x = REEL_WIDTH / 2;
       this.cells.push(cell);
       strip.addChild(cell);
@@ -127,7 +129,7 @@ export class Reel extends Container {
 
       const row = VISIBLE_ROWS - 1 - i + (position - first);
       cell.y = SYMBOL_SIZE * (row + 0.5);
-      if (cell.context !== symbolContexts[id]) cell.context = symbolContexts[id];
+      cell.show(id);
     });
   }
 }

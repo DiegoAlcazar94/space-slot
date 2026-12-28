@@ -1,14 +1,32 @@
 import { Application } from 'pixi.js';
+import { hasArt, loadArt, type Art } from './art/loadArt';
 import { createCryptoRng, createSeededRng, type Rng } from './logic/rng';
 import { SlotGame } from './logic/SlotGame';
+import { Background } from './scenes/Background';
 import { GameScene } from './scenes/GameScene';
-import { Starfield } from './scenes/Starfield';
+import { LoadingScreen } from './scenes/LoadingScreen';
 
 /** En desarrollo, abrir el juego con `?seed=42` repite siempre las mismas tiradas. */
 function chooseRng(): Rng {
   const seed = new URLSearchParams(window.location.search).get('seed');
   if (import.meta.env.DEV && seed) return createSeededRng(Number(seed));
   return createCryptoRng();
+}
+
+/** Espera a las imágenes enseñando el progreso. Sin imágenes, no hay nada que esperar. */
+async function loadWithProgress(app: Application): Promise<Art> {
+  if (!hasArt) return loadArt(() => {});
+
+  const loading = new LoadingScreen();
+  const layout = (): void => loading.layout(app.screen.width, app.screen.height);
+  layout();
+  app.renderer.on('resize', layout);
+  app.stage.addChild(loading);
+
+  const art = await loadArt((progress) => loading.setProgress(progress));
+  app.renderer.off('resize', layout);
+  loading.destroy({ children: true });
+  return art;
 }
 
 async function start(): Promise<void> {
@@ -25,19 +43,20 @@ async function start(): Promise<void> {
   });
   host.appendChild(app.canvas);
 
-  const starfield = new Starfield();
-  const scene = new GameScene(new SlotGame(chooseRng()));
-  app.stage.addChild(starfield, scene);
+  const art = await loadWithProgress(app);
+  const background = new Background(art);
+  const scene = new GameScene(new SlotGame(chooseRng()), art);
+  app.stage.addChild(background, scene);
 
   const layout = (): void => {
-    starfield.layout(app.screen.width, app.screen.height);
+    background.layout(app.screen.width, app.screen.height);
     scene.layout(app.screen.width, app.screen.height);
   };
   layout();
   app.renderer.on('resize', layout);
 
   app.ticker.add((ticker) => {
-    starfield.update(ticker.deltaMS);
+    background.update(ticker.deltaMS);
     scene.update(ticker.deltaMS);
   });
 

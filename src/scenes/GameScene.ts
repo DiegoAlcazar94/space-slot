@@ -1,4 +1,5 @@
 import { Container } from 'pixi.js';
+import type { Art } from '../art/loadArt';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../config/layout';
 import type { SlotGame } from '../logic/SlotGame';
 import { Hud } from '../ui/Hud';
@@ -9,15 +10,19 @@ const HUD_Y = 690;
 
 /** Une las reglas del juego con lo que se ve: máquina, saldo y botones. */
 export class GameScene extends Container {
-  private readonly machine = new SlotMachine();
+  private readonly machine: SlotMachine;
   private readonly hud = new Hud({
     onAction: () => void this.act(),
     onChangeBet: (step) => this.changeBet(step),
   });
   private spinning = false;
 
-  constructor(private readonly game: SlotGame) {
+  constructor(
+    private readonly game: SlotGame,
+    art: Art,
+  ) {
     super();
+    this.machine = new SlotMachine(art);
     this.hud.y = HUD_Y;
     this.addChild(this.machine, this.hud);
     this.refreshHud('¡Buena suerte!');

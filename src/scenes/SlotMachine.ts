@@ -1,4 +1,5 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import type { Art } from '../art/loadArt';
 import {
   DESIGN_WIDTH,
   REEL_COUNT,
@@ -17,51 +18,36 @@ import { WinLines } from './WinLines';
 const FRAME_PADDING = 24;
 const REELS_TOP = 170;
 
+const REELS_WIDTH = REEL_COUNT * REEL_WIDTH + (REEL_COUNT - 1) * REEL_GAP;
+const REELS_HEIGHT = VISIBLE_ROWS * SYMBOL_SIZE;
+const REELS_LEFT = (DESIGN_WIDTH - REELS_WIDTH) / 2;
+
+/** Aire entre las ruedas y la ventana de la imagen del marco. */
+const OPENING_MARGIN = 10;
+
+const TITLE_Y = 78;
+const LOGO_MAX_WIDTH = 520;
+const LOGO_MAX_HEIGHT = 132;
+
 /** El mueble: título, marco, ruedas y líneas de premio. Muestra resultados, no los decide. */
 export class SlotMachine extends Container {
   private readonly reels: Reel[];
   private readonly winLines = new WinLines();
 
-  constructor() {
+  constructor(art: Art) {
     super();
 
-    const reelsWidth = REEL_COUNT * REEL_WIDTH + (REEL_COUNT - 1) * REEL_GAP;
-    const reelsHeight = VISIBLE_ROWS * SYMBOL_SIZE;
-    const reelsLeft = (DESIGN_WIDTH - reelsWidth) / 2;
-
-    const title = new Text({
-      text: 'SPACE SLOT',
-      style: {
-        fontFamily: 'Trebuchet MS, Arial, sans-serif',
-        fontSize: 68,
-        fontWeight: 'bold',
-        letterSpacing: 6,
-        fill: 0xffd45e,
-        stroke: { color: 0x3a1c71, width: 8, join: 'round' },
-      },
-    });
-    title.anchor.set(0.5);
-    title.position.set(DESIGN_WIDTH / 2, 78);
-
-    const frame = new Graphics()
-      .roundRect(
-        reelsLeft - FRAME_PADDING,
-        REELS_TOP - FRAME_PADDING,
-        reelsWidth + FRAME_PADDING * 2,
-        reelsHeight + FRAME_PADDING * 2,
-        30,
-      )
-      .fill(0x2a3270)
-      .stroke({ width: 6, color: 0x7f8cff });
-
     this.reels = REEL_STRIPS.map((strip, index) => {
-      const reel = new Reel(strip, INITIAL_STOPS[index]!);
-      reel.position.set(reelsLeft + index * (REEL_WIDTH + REEL_GAP), REELS_TOP);
+      const reel = new Reel(strip, INITIAL_STOPS[index]!, art);
+      reel.position.set(REELS_LEFT + index * (REEL_WIDTH + REEL_GAP), REELS_TOP);
       return reel;
     });
-    this.winLines.position.set(reelsLeft, REELS_TOP);
+    this.winLines.position.set(REELS_LEFT, REELS_TOP);
 
-    this.addChild(title, frame, ...this.reels, this.winLines);
+    const frame = createImageFrame(art);
+    if (frame) this.addChild(frame.backing, ...this.reels, frame.image);
+    else this.addChild(createDrawnFrame(), ...this.reels);
+    this.addChild(this.winLines, createTitle(art));
   }
 
   /** Gira todas las ruedas hasta sus paradas. Termina cuando la última queda quieta. */
@@ -88,4 +74,70 @@ export class SlotMachine extends Container {
   update(deltaMS: number): void {
     for (const reel of this.reels) reel.update(deltaMS);
   }
+}
+
+function createDrawnFrame(): Graphics {
+  return new Graphics()
+    .roundRect(
+      REELS_LEFT - FRAME_PADDING,
+      REELS_TOP - FRAME_PADDING,
+      REELS_WIDTH + FRAME_PADDING * 2,
+      REELS_HEIGHT + FRAME_PADDING * 2,
+      30,
+    )
+    .fill(0x2a3270)
+    .stroke({ width: 6, color: 0x7f8cff });
+}
+
+/** Escala y coloca la imagen del marco para que su ventana quede justo sobre las ruedas. */
+function createImageFrame(art: Art): { backing: Graphics; image: Sprite } | null {
+  const texture = art.textures.frame;
+  const opening = art.frameOpening;
+  if (!texture || !opening) return null;
+
+  const scale = Math.max(
+    (REELS_WIDTH + OPENING_MARGIN * 2) / opening.width,
+    (REELS_HEIGHT + OPENING_MARGIN * 2) / opening.height,
+  );
+  const image = new Sprite(texture);
+  image.scale.set(scale);
+  image.position.set(
+    DESIGN_WIDTH / 2 - (opening.x + opening.width / 2) * scale,
+    REELS_TOP + REELS_HEIGHT / 2 - (opening.y + opening.height / 2) * scale,
+  );
+
+  // Tapa el fondo que se vería por la ventana, entre rueda y rueda.
+  const backing = new Graphics()
+    .rect(
+      image.x + opening.x * scale,
+      image.y + opening.y * scale,
+      opening.width * scale,
+      opening.height * scale,
+    )
+    .fill(0x0b0f2a);
+  return { backing, image };
+}
+
+function createTitle(art: Art): Sprite | Text {
+  const logo = art.textures.logo;
+  let title: Sprite | Text;
+  if (logo) {
+    title = new Sprite(logo);
+    title.scale.set(Math.min(LOGO_MAX_WIDTH / logo.width, LOGO_MAX_HEIGHT / logo.height));
+  } else {
+    title = new Text({
+      text: 'SPACE SLOT',
+      style: {
+        fontFamily: 'Trebuchet MS, Arial, sans-serif',
+        fontSize: 68,
+        fontWeight: 'bold',
+        letterSpacing: 6,
+        fill: 0xffd45e,
+        stroke: { color: 0x3a1c71, width: 8, join: 'round' },
+      },
+    });
+  }
+  title.anchor.set(0.5);
+  title.position.set(DESIGN_WIDTH / 2, TITLE_Y);
+  return title;
 }

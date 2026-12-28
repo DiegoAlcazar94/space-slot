@@ -24,29 +24,29 @@ describe('líneas de premio', () => {
 describe('findWins', () => {
   it('no paga sin 3 iguales en línea', () => {
     expect(
-      wins(screen(['star', 'star', 'moon'], ['moon', 'ufo', 'star'], ['ufo', 'comet', 'comet'])),
+      wins(screen(['planet', 'planet', 'rocket'], ['rocket', 'saucer', 'planet'], ['saucer', 'ray-gun', 'ray-gun'])),
     ).toEqual([]);
   });
 
   it('paga una horizontal y multiplica por la apuesta de línea', () => {
-    const grid = screen(['star', 'ufo', 'moon'], ['rocket', 'rocket', 'rocket'], ['moon', 'star', 'ufo']);
-    expect(wins(grid, 5)).toEqual([{ line: 0, symbol: 'rocket', amount: PAYTABLE.rocket * 5 }]);
+    const grid = screen(['planet', 'saucer', 'rocket'], ['martian', 'martian', 'martian'], ['rocket', 'planet', 'saucer']);
+    expect(wins(grid, 5)).toEqual([{ line: 0, symbol: 'martian', amount: PAYTABLE.martian * 5 }]);
   });
 
   it('paga las dos diagonales a la vez', () => {
-    const grid = screen(['moon', 'ufo', 'moon'], ['star', 'moon', 'comet'], ['moon', 'star', 'moon']);
+    const grid = screen(['rocket', 'saucer', 'rocket'], ['planet', 'rocket', 'ray-gun'], ['rocket', 'planet', 'rocket']);
     expect(wins(grid)).toEqual([
-      { line: 3, symbol: 'moon', amount: PAYTABLE.moon },
-      { line: 4, symbol: 'moon', amount: PAYTABLE.moon },
+      { line: 3, symbol: 'rocket', amount: PAYTABLE.rocket },
+      { line: 4, symbol: 'rocket', amount: PAYTABLE.rocket },
     ]);
   });
 
   it('paga las tres horizontales con símbolos distintos', () => {
-    const grid = screen(['star', 'star', 'star'], ['ufo', 'ufo', 'ufo'], ['comet', 'comet', 'comet']);
+    const grid = screen(['planet', 'planet', 'planet'], ['saucer', 'saucer', 'saucer'], ['ray-gun', 'ray-gun', 'ray-gun']);
     expect(wins(grid).map((win) => win.amount)).toEqual([
-      PAYTABLE.ufo,
-      PAYTABLE.star,
-      PAYTABLE.comet,
+      PAYTABLE.saucer,
+      PAYTABLE.planet,
+      PAYTABLE['ray-gun'],
     ]);
   });
 });
