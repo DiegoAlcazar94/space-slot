@@ -33,6 +33,8 @@ gran premio o si no queda saldo para la apuesta. Las opciones están en `src/con
 
 El altavoz de la esquina, o la tecla **M**, quita y pone el sonido.
 
+El botón de información, o la tecla **I**, abre la tabla de pagos con las líneas y las reglas.
+
 En desarrollo, añade `?seed=42` a la dirección para repetir siempre las mismas tiradas.
 
 ## Cómo se decide una tirada
@@ -56,7 +58,7 @@ src/
   logic/       RNG, premios, saldo y apuesta (sin nada visual)
   math/        Cálculo exacto del retorno y simulador
   reels/       Ruedas, movimiento del giro y símbolos
-  scenes/      Fondo, pantalla de carga, máquina, celebraciones y líneas de premio
+  scenes/      Fondo, pantalla de carga, máquina, tabla de pagos, celebraciones y líneas de premio
   ui/          Botones, saldo y apuesta
 ```
 

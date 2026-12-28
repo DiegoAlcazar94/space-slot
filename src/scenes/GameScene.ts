@@ -49,6 +49,12 @@ export class GameScene extends Container {
     this.refreshHud({ message: '¡Buena suerte!' });
   }
 
+  /** Quieto: sin giro, tanda automática ni cartel de gran premio. */
+  get isIdle(): boolean {
+    const showingBanner = this.counter !== null && this.counter.level !== 'normal';
+    return !this.spinning && !this.auto.isActive && !showingBanner;
+  }
+
   /**
    * Acción principal, con el botón o la barra espaciadora: tirar, o recargar si no hay saldo.
    * Con el cartel de gran premio abierto, lo adelanta. En automático, detiene la tanda.

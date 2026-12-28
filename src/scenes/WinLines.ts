@@ -2,7 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import { REEL_GAP, REEL_WIDTH, SYMBOL_SIZE } from '../config/layout';
 import { PAYLINES } from '../config/paylines';
 
-const LINE_COLORS = [0xff5d73, 0x4fd8ff, 0x7dff8a, 0xffd45e, 0xd98cff];
+export const LINE_COLORS = [0xff5d73, 0x4fd8ff, 0x7dff8a, 0xffd45e, 0xd98cff];
 
 /** Dibuja las líneas premiadas. Su origen es la esquina superior izquierda de las ruedas. */
 export class WinLines extends Container {

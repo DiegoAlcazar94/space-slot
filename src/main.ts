@@ -7,7 +7,9 @@ import { Background } from './scenes/Background';
 import { Characters } from './scenes/Characters';
 import { GameScene } from './scenes/GameScene';
 import { LoadingScreen } from './scenes/LoadingScreen';
+import { InfoScreen } from './scenes/InfoScreen';
 import { layoutScreen } from './scenes/screenLayout';
+import { InfoButton } from './ui/InfoButton';
 import { MuteButton } from './ui/MuteButton';
 
 /** En desarrollo, abrir el juego con `?seed=42` repite siempre las mismas tiradas. */
@@ -66,14 +68,36 @@ async function start(): Promise<void> {
   const art = await loadWithProgress(app);
   const background = new Background(art);
   const characters = new Characters(art);
-  const scene = new GameScene(new SlotGame(chooseRng()), sound, art);
+  const game = new SlotGame(chooseRng());
+  const scene = new GameScene(game, sound, art);
+
+  const closeInfo = (): void => {
+    info.close();
+    sound.play('click');
+  };
+  const openInfo = (): void => {
+    if (!scene.isIdle) return;
+    info.open(game.lineBet);
+    sound.play('click');
+  };
+  const info = new InfoScreen(art, closeInfo);
+  const infoButton = new InfoButton(openInfo);
+
   const toggleMuted = (): void => {
     sound.toggleMuted();
     muteButton.setMuted(sound.muted);
   };
   const muteButton = new MuteButton(sound.muted, toggleMuted);
-  // El altavoz va encima de todo: se puede silenciar también durante un gran premio.
-  app.stage.addChild(background, characters, scene, scene.celebration, muteButton);
+  // El altavoz va encima del cartel: se puede silenciar también durante un gran premio.
+  app.stage.addChild(
+    background,
+    characters,
+    scene,
+    infoButton,
+    scene.celebration,
+    muteButton,
+    info,
+  );
 
   const layout = (): void => {
     const { width, height } = app.screen;
@@ -82,6 +106,8 @@ async function start(): Promise<void> {
     characters.layout(screen.characters);
     scene.layout(screen.scene);
     scene.celebration.layout(width, height, screen.scene);
+    info.layout(width, height);
+    infoButton.layout(width);
     muteButton.layout(width);
   };
   layout();
@@ -90,13 +116,18 @@ async function start(): Promise<void> {
   app.ticker.add((ticker) => {
     background.update(ticker.deltaMS);
     scene.update(ticker.deltaMS);
+    infoButton.setEnabled(scene.isIdle);
   });
 
   window.addEventListener('keydown', (event) => {
-    if (event.code === 'KeyM' && !event.repeat) toggleMuted();
-    if (event.code !== 'Space') return;
-    event.preventDefault();
-    if (!event.repeat) scene.act();
+    if (event.code === 'Space') event.preventDefault();
+    if (event.repeat) return;
+    if (event.code === 'KeyM') toggleMuted();
+    else if (info.visible) {
+      // Con la tabla abierta, la barra la cierra: nunca apuesta sin que se vea la máquina.
+      if (['Space', 'Escape', 'KeyI'].includes(event.code)) closeInfo();
+    } else if (event.code === 'KeyI') openInfo();
+    else if (event.code === 'Space') scene.act();
   });
 }
 

@@ -19,3 +19,13 @@ export function formatCredits(amount: number): string {
 export function formatSpins(spins: number): string {
   return Number.isFinite(spins) ? String(spins) : '∞';
 }
+
+const percentFormat = new Intl.NumberFormat('es-ES', {
+  style: 'percent',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+export function formatPercent(ratio: number): string {
+  return percentFormat.format(ratio);
+}
