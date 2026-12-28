@@ -4,7 +4,7 @@ import { AutoSpin } from '../logic/autoSpin';
 import type { SlotGame } from '../logic/SlotGame';
 import { WinCounter } from '../logic/winCounter';
 import { Hud } from '../ui/Hud';
-import { formatCredits } from '../ui/textStyle';
+import { formatCredits, formatSpins } from '../ui/textStyle';
 import type { ScreenLayout } from './screenLayout';
 import { SlotMachine } from './SlotMachine';
 import { WinCelebration } from './WinCelebration';
@@ -23,7 +23,8 @@ export class GameScene extends Container {
   private readonly machine: SlotMachine;
   private readonly hud = new Hud({
     onAction: () => this.act(),
-    onAuto: () => this.toggleAuto(),
+    onAuto: () => this.pressAuto(),
+    onChooseAuto: (spins) => this.startAuto(spins),
     onChangeBet: (step) => this.changeBet(step),
   });
   /** Va aparte de la escena porque cubre toda la pantalla, no solo la máquina. */
@@ -31,6 +32,7 @@ export class GameScene extends Container {
   private spinning = false;
   private counter: WinCounter | null = null;
   private readonly auto = new AutoSpin();
+  private autoMenuOpen = false;
   private status: Status = { message: '' };
 
   constructor(
@@ -55,6 +57,7 @@ export class GameScene extends Container {
       return;
     }
     if (this.spinning) return;
+    this.autoMenuOpen = false;
     if (this.counter && this.counter.level !== 'normal') {
       this.counter.skip();
       return;
@@ -114,13 +117,21 @@ export class GameScene extends Container {
     this.position.set(x, y);
   }
 
-  private toggleAuto(): void {
+  /** El botón AUTO detiene la tanda en marcha; si no hay ninguna, abre o cierra las opciones. */
+  private pressAuto(): void {
     if (this.auto.isActive) {
       this.stopAuto();
     } else if (!this.spinning && this.game.canSpin) {
-      this.finishCelebration();
-      this.auto.start();
+      this.autoMenuOpen = !this.autoMenuOpen;
+      this.refreshHud(this.status);
     }
+  }
+
+  private startAuto(spins: number): void {
+    if (this.spinning || !this.game.canSpin) return;
+    this.autoMenuOpen = false;
+    this.finishCelebration();
+    this.auto.start(spins);
   }
 
   /** No interrumpe la tirada en marcha: ya está jugada y termina con normalidad. */
@@ -131,6 +142,7 @@ export class GameScene extends Container {
 
   private changeBet(step: 1 | -1): void {
     if (this.spinning || this.auto.isActive) return;
+    this.autoMenuOpen = false;
     this.finishCelebration();
     this.game.changeBet(step);
     this.refreshHud({ message: 'Elige tu apuesta y gira' });
@@ -174,9 +186,10 @@ export class GameScene extends Container {
         enabled: auto || (idle && (isBroke || canSpin)),
       },
       auto: {
-        label: auto ? String(this.auto.remaining) : 'AUTO',
+        label: auto ? formatSpins(this.auto.remaining) : this.autoMenuOpen ? '×' : 'AUTO',
         enabled: auto || (idle && canSpin),
       },
+      autoMenuOpen: this.autoMenuOpen,
       canLowerBet: idle && this.game.canChangeBet(-1),
       canRaiseBet: idle && this.game.canChangeBet(1),
     });

@@ -1,7 +1,8 @@
 import { Container, Graphics, Text } from 'pixi.js';
+import { AUTO_SPIN_OPTIONS } from '../config/autoSpin';
 import { DESIGN_WIDTH } from '../config/layout';
 import { Button } from './Button';
-import { boldText, formatCredits } from './textStyle';
+import { boldText, formatCredits, formatSpins } from './textStyle';
 
 const MESSAGE_Y = 34;
 const CONTROLS_Y = 142;
@@ -20,6 +21,8 @@ export interface HudState {
   totalBet: number;
   action: { label: string; enabled: boolean };
   auto: { label: string; enabled: boolean };
+  /** Enseña las opciones de tiradas automáticas en el lugar del mensaje. */
+  autoMenuOpen: boolean;
   canLowerBet: boolean;
   canRaiseBet: boolean;
 }
@@ -27,6 +30,7 @@ export interface HudState {
 interface HudActions {
   onAction: () => void;
   onAuto: () => void;
+  onChooseAuto: (spins: number) => void;
   onChangeBet: (step: 1 | -1) => void;
 }
 
@@ -37,10 +41,11 @@ export class Hud extends Container {
   private readonly bet = new Text({ text: '', style: boldText(38, 0xffd45e) });
   private readonly actionButton: Button;
   private readonly autoButton: Button;
+  private readonly autoMenu: Container;
   private readonly lowerBetButton: Button;
   private readonly raiseBetButton: Button;
 
-  constructor({ onAction, onAuto, onChangeBet }: HudActions) {
+  constructor({ onAction, onAuto, onChooseAuto, onChangeBet }: HudActions) {
     super();
 
     this.actionButton = new Button({
@@ -75,11 +80,15 @@ export class Hud extends Container {
     this.lowerBetButton = betButton('−', -1);
     this.raiseBetButton = betButton('+', 1);
 
+    this.autoMenu = createAutoMenu(onChooseAuto);
+    this.autoMenu.position.set(DESIGN_WIDTH / 2, MESSAGE_Y);
+
     this.message.anchor.set(0.5);
     this.message.position.set(DESIGN_WIDTH / 2, MESSAGE_Y);
 
     this.addChild(
       this.message,
+      this.autoMenu,
       ...this.createPanel(BALANCE_X, BALANCE_WIDTH, 'SALDO', this.balance),
       ...this.createPanel(BET_X, BET_WIDTH, 'APUESTA', this.bet),
       this.actionButton,
@@ -90,6 +99,8 @@ export class Hud extends Container {
   }
 
   show(state: HudState): void {
+    this.message.visible = !state.autoMenuOpen;
+    this.autoMenu.visible = state.autoMenuOpen;
     this.message.text = state.message;
     this.message.style.fill = state.highlight ? 0xffd45e : 0xc3cbff;
     this.balance.text = formatCredits(state.balance);
@@ -117,4 +128,26 @@ export class Hud extends Container {
     value.position.set(x, CONTROLS_Y + 12);
     return [box, heading, value];
   }
+}
+
+/** Fila de botones para elegir cuántas tiradas automáticas hacer. */
+function createAutoMenu(onChoose: (spins: number) => void): Container {
+  const menu = new Container();
+  const heading = new Text({ text: 'TIRADAS', style: boldText(24, 0xc3cbff, 1) });
+  heading.anchor.set(0.5);
+  heading.x = -250;
+  menu.addChild(heading);
+  AUTO_SPIN_OPTIONS.forEach((spins, index) => {
+    const button = new Button({
+      label: formatSpins(spins),
+      width: 100,
+      height: 62,
+      // El signo de infinito es más bajo que las cifras.
+      fontSize: Number.isFinite(spins) ? 32 : 52,
+      onPress: () => onChoose(spins),
+    });
+    button.x = -115 + index * 126;
+    menu.addChild(button);
+  });
+  return menu;
 }

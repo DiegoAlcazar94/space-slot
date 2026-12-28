@@ -1,4 +1,4 @@
-import { AUTO_SPIN_PAUSE_MS, AUTO_SPINS } from '../config/autoSpin';
+import { AUTO_SPIN_PAUSE_MS } from '../config/autoSpin';
 
 /** Tanda de tiradas automáticas: cuántas quedan y cuándo toca la siguiente. */
 export class AutoSpin {
@@ -14,8 +14,8 @@ export class AutoSpin {
   }
 
   /** La primera tirada sale sin esperar. */
-  start(): void {
-    this.left = AUTO_SPINS;
+  start(spins: number): void {
+    this.left = spins;
     this.pause = 0;
   }
 
