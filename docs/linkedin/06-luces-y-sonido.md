@@ -32,4 +32,4 @@ Vídeo corto de un gran premio, con sonido. Aclarar que la tirada está preparad
 - Decir que los créditos son ficticios.
 
 ## Enlace con el siguiente
-Anunciar el post 7: ¿cómo se evita que alguien haga trampas?
+Anunciar el post 7: ¿tu elección sirve de algo en un minijuego?

@@ -14,8 +14,9 @@ Ideas para redactar los posts, no textos finales.
 | [4](04-por-que-unos-premios-pagan-mas.md) | ¿Por qué unos premios pagan más que otros? |
 | [5](05-cuanto-devuelve-una-slot.md) | ¿Cuánto devuelve una slot a la larga? |
 | [6](06-luces-y-sonido.md) | ¿Por qué el sonido y las luces cambian tanto la experiencia? |
-| 7 | ¿Cómo se evita que alguien haga trampas? |
-| 8 | ¿Qué hace falta para que otros puedan jugarla? |
+| [7](07-el-minijuego.md) | ¿Tu elección sirve de algo en un minijuego? |
+| 8 | ¿Cómo se evita que alguien haga trampas? |
+| 9 | ¿Qué hace falta para que otros puedan jugarla? |
 
 ## Esquema para cada post
 
