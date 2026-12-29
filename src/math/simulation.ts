@@ -1,4 +1,5 @@
 import { VISIBLE_ROWS } from '../config/layout';
+import { BonusGame } from '../logic/BonusGame';
 import type { Rng } from '../logic/rng';
 import { drawOutcome } from '../logic/spinOutcome';
 import { findWins } from '../logic/wins';
@@ -10,6 +11,22 @@ export function playOnce(model: MathModel, rng: Rng): number {
   let win = 0;
   for (const { amount } of findWins(grid, model.paylines, model.paytable, 1)) win += amount;
   return win / model.paylines.length;
+}
+
+/** Un jugador que tira y gasta cada bono en cuanto lo consigue. Cada llamada es una tirada. */
+export function createPlayer(model: MathModel, rng: Rng): () => number {
+  let stars = 0;
+  return () => {
+    let win = playOnce(model, rng);
+    if (win > 0 && model.bonus && ++stars === model.bonus.starsPerBonus) {
+      stars = 0;
+      const game = new BonusGame(rng, 1);
+      // Da igual a qué platillos dispare: los premios están barajados.
+      for (let target = 0; !game.isOver; target++) game.shoot(target);
+      win += game.total / model.paylines.length;
+    }
+    return win;
+  };
 }
 
 export interface SpinSimulation {
@@ -24,8 +41,9 @@ export function simulateSpins(model: MathModel, rng: Rng, spins: number): SpinSi
   let sum = 0;
   let sumOfSquares = 0;
   let hits = 0;
+  const play = createPlayer(model, rng);
   for (let i = 0; i < spins; i++) {
-    const win = playOnce(model, rng);
+    const win = play();
     if (win === 0) continue;
     sum += win;
     sumOfSquares += win ** 2;
@@ -56,8 +74,9 @@ export function simulateSessions(
   for (let session = 0; session < sessions; session++) {
     let balance = bankroll;
     let played = 0;
+    const play = createPlayer(model, rng);
     while (played < spins && balance >= 1) {
-      balance += playOnce(model, rng) - 1;
+      balance += play() - 1;
       played++;
     }
     if (played < spins) broke++;

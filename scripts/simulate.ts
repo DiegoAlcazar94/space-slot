@@ -15,7 +15,7 @@ const oneIn = (chance: number): string => `1 de cada ${(1 / chance).toFixed(1)}`
 
 const exact = analyze(GAME_MODEL);
 console.log(`CÁLCULO EXACTO (${exact.combinations} combinaciones)`);
-console.log(`  RTP                  ${percent(exact.rtp)}`);
+console.log(`  RTP                  ${percent(exact.rtp)} (líneas ${percent(exact.linesRtp)} + bonos ${percent(exact.bonusRtp)})`);
 console.log(`  Tiradas con premio   ${percent(exact.hitRate)} (${oneIn(exact.hitRate)})`);
 console.log(`  Desviación típica    ${exact.stdDev.toFixed(2)} apuestas`);
 console.log(`  Premio máximo        ${exact.maxWin} apuestas (${oneIn(exact.maxWinChance)})`);

@@ -81,8 +81,8 @@ y el premio multiplica la apuesta de esa línea.
 | --- | --- | --- |
 | Marciano | 1 de 24 | x500 |
 | Platillo volante | 2 de 24 | x200 |
-| Pistola láser | 3 de 24 | x100 |
-| Casco | 5 de 24 | x30 |
+| Pistola láser | 3 de 24 | x80 |
+| Casco | 5 de 24 | x25 |
 | Cohete | 6 de 24 | x12 |
 | Planeta | 7 de 24 | x6 |
 
@@ -92,10 +92,10 @@ Los créditos son ficticios: se empieza con 1.000 y se recargan gratis al agotar
 
 | | |
 | --- | --- |
-| Retorno al jugador (RTP) | 95,49 % |
+| Retorno al jugador (RTP) | 95,45 %: 87,06 % en líneas y 8,39 % en bonos |
 | Tiradas con premio | 25,2 % (1 de cada 4) |
-| Volatilidad (desviación típica) | 3,74 apuestas |
-| Premio máximo | 100 veces la apuesta total (1 de cada 2.765 tiradas) |
+| Volatilidad de las líneas (desviación típica) | 3,48 apuestas |
+| Premio máximo de una tirada | 100 veces la apuesta total (1 de cada 2.765 tiradas) |
 
 El cálculo es exacto: recorre las 13.824 combinaciones de paradas. La simulación juega
 millones de tiradas con la misma lógica que el juego y sirve para confirmarlo:
@@ -106,7 +106,7 @@ npm run simulate -- 20000000 7    # número de tiradas y semilla
 ```
 
 El RTP es una media a muy largo plazo. En una partida de 200 tiradas con saldo para 100,
-unas 38 de cada 100 personas terminan ganando y el resto, perdiendo o igual.
+unas 36 de cada 100 personas terminan ganando y el resto, perdiendo o igual.
 
 ## Hoja de ruta
 

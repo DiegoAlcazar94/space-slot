@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SymbolId } from '../config/symbols';
 import { createSeededRng } from '../logic/rng';
-import { analyze } from './analysis';
+import { analyze, averageBonus } from './analysis';
 import { GAME_MODEL, type MathModel } from './model';
 import { simulateSessions, simulateSpins } from './simulation';
 
@@ -22,9 +22,10 @@ describe('analyze', () => {
     expect(stats.maxWinChance).toBeCloseTo(1 / 27, 12);
   });
 
-  it('el RTP es la suma de lo que aporta cada símbolo', () => {
-    const { rtp, symbols } = analyze(GAME_MODEL);
-    expect(symbols.reduce((sum, symbol) => sum + symbol.rtp, 0)).toBeCloseTo(rtp, 12);
+  it('el RTP es la suma de lo que aportan los símbolos y los bonos', () => {
+    const { rtp, linesRtp, bonusRtp, symbols } = analyze(GAME_MODEL);
+    expect(symbols.reduce((sum, symbol) => sum + symbol.rtp, 0)).toBeCloseTo(linesRtp, 12);
+    expect(linesRtp + bonusRtp).toBeCloseTo(rtp, 12);
   });
 });
 
@@ -32,9 +33,15 @@ describe('matemáticas del juego', () => {
   const exact = analyze(GAME_MODEL);
 
   // Si falla tras cambiar tiras, líneas o pagos, el juego ya no devuelve lo que dice la guía.
-  it('devuelve el 95,49 % y da premio 1 de cada 4 tiradas', () => {
-    expect(exact.rtp).toBeCloseTo(0.9549, 4);
+  it('devuelve el 95,45 % y da premio 1 de cada 4 tiradas', () => {
+    expect(exact.rtp).toBeCloseTo(0.9545, 4);
+    expect(exact.bonusRtp).toBeCloseTo(0.0839, 4);
     expect(exact.hitRate).toBeCloseTo(0.2518, 4);
+  });
+
+  it('un bono da de media 3,33 apuestas', () => {
+    const { bonus, paylines } = GAME_MODEL;
+    expect(averageBonus(bonus!, paylines.length)).toBeCloseTo(10 / 3, 12);
   });
 
   it('ningún premio es menor que la apuesta total', () => {
@@ -52,7 +59,7 @@ describe('matemáticas del juego', () => {
 
   it('ninguna partida gasta más de lo que tiene', () => {
     const result = simulateSessions(
-      { ...GAME_MODEL, paylines: [[1, 1, 1]], paytable: { martian: 0, helmet: 0, saucer: 0, planet: 0, rocket: 0, 'ray-gun': 0 } },
+      { strips: GAME_MODEL.strips, paylines: [[1, 1, 1]], paytable: { martian: 0, helmet: 0, saucer: 0, planet: 0, rocket: 0, 'ray-gun': 0 } },
       createSeededRng(1),
       { sessions: 10, spins: 50, bankroll: 20 },
     );

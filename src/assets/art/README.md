@@ -11,8 +11,8 @@ Sirven PNG, WebP y JPG, pero solo PNG y WebP admiten transparencia.
 | --- | --- | --- |
 | `martian.png` | Marciano (x500) | Transparente |
 | `saucer.png` | Platillo volante (x200) | Transparente |
-| `ray-gun.png` | Pistola láser (x100) | Transparente |
-| `helmet.png` | Casco (x30) | Transparente |
+| `ray-gun.png` | Pistola láser (x80) | Transparente |
+| `helmet.png` | Casco (x25) | Transparente |
 | `rocket.png` | Cohete (x12) | Transparente |
 | `planet.png` | Planeta (x6) | Transparente |
 | `background-landscape.png` | Fondo horizontal | Opaco |
