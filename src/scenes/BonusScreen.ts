@@ -1,5 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import type { Art } from '../art/loadArt';
+import type { SoundPlayer } from '../audio/SoundPlayer';
 import { BONUS_BOARD, BONUS_SHOTS, STARS_PER_BONUS } from '../config/bonus';
 import type { BonusGame } from '../logic/BonusGame';
 import type { SlotGame } from '../logic/SlotGame';
@@ -25,7 +26,6 @@ const MIN_TIMES = sum(byPrize.slice(0, BONUS_SHOTS));
 const MAX_TIMES = sum(byPrize.slice(-BONUS_SHOTS));
 
 interface BonusScreenActions {
-  onClose: () => void;
   /** El saldo ha cambiado: se ha cobrado un disparo. */
   onPaid: () => void;
 }
@@ -55,6 +55,7 @@ export class BonusScreen extends Container {
   constructor(
     art: Art,
     private readonly game: SlotGame,
+    private readonly sound: SoundPlayer,
     private readonly actions: BonusScreenActions,
   ) {
     super();
@@ -131,7 +132,7 @@ export class BonusScreen extends Container {
   close(): void {
     if (this.isPlaying) return;
     this.visible = false;
-    this.actions.onClose();
+    this.sound.play('click');
   }
 
   /** Botón principal: empezar un bono o, al terminarlo, volver a la sección. */
@@ -139,12 +140,16 @@ export class BonusScreen extends Container {
     if (this.isPlaying) return;
     if (this.board.visible) this.showLobby();
     else if (this.game.bonuses > 0) this.startGame();
+    else return;
+    this.sound.play('click');
   }
 
   shoot(target: number): void {
     if (!this.bonus?.canShoot(target)) return;
     const prize = this.game.shootBonus(target);
     this.targets[target]!.hit(prize);
+    this.sound.play('shot');
+    this.sound.play(prize > 0 ? 'saucerPrize' : 'saucerEmpty');
     this.actions.onPaid();
     this.refreshBoard();
     if (this.bonus.isOver) this.revealIn = REVEAL_DELAY_MS;
@@ -226,6 +231,7 @@ export class BonusScreen extends Container {
     this.totalText.text = `¡Has ganado ${formatCredits(this.bonus.total)} créditos!`;
     this.bonus = null;
     this.revealIn = null;
+    this.sound.play('bonusEnd');
     this.actionButton.visible = true;
     this.actionButton.setEnabled(true);
     this.actionButton.setLabel('CONTINUAR');

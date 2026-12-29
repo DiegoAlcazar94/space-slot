@@ -87,8 +87,7 @@ async function start(): Promise<void> {
   const info = new InfoScreen(art, closeInfo);
   const infoButton = new InfoButton(openInfo);
 
-  const bonus = new BonusScreen(art, game, {
-    onClose: () => sound.play('click'),
+  const bonus = new BonusScreen(art, game, sound, {
     onPaid: () => scene.showBonusPaid(),
   });
   const openBonus = (): void => {

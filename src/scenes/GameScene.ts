@@ -187,6 +187,7 @@ export class GameScene extends Container {
   }
 
   private finishCelebration(): void {
+    if (this.counter && this.bonusEarned) this.sound.play('bonusEarned');
     this.counter = null;
     this.celebration.stop();
     this.sound.stopWin();
