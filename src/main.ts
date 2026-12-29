@@ -4,12 +4,14 @@ import { SoundPlayer } from './audio/SoundPlayer';
 import { createCryptoRng, createSeededRng, type Rng } from './logic/rng';
 import { SlotGame } from './logic/SlotGame';
 import { Background } from './scenes/Background';
+import { BonusScreen } from './scenes/BonusScreen';
 import { Characters } from './scenes/Characters';
 import { GameScene } from './scenes/GameScene';
 import { LoadingScreen } from './scenes/LoadingScreen';
 import { InfoScreen } from './scenes/InfoScreen';
 import { layoutScreen } from './scenes/screenLayout';
 import { StartScreen } from './scenes/StartScreen';
+import { BonusButton } from './ui/BonusButton';
 import { InfoButton } from './ui/InfoButton';
 import { MusicButton } from './ui/MusicButton';
 import { MuteButton } from './ui/MuteButton';
@@ -85,6 +87,17 @@ async function start(): Promise<void> {
   const info = new InfoScreen(art, closeInfo);
   const infoButton = new InfoButton(openInfo);
 
+  const bonus = new BonusScreen(art, game, {
+    onClose: () => sound.play('click'),
+    onPaid: () => scene.showBonusPaid(),
+  });
+  const openBonus = (): void => {
+    if (!scene.isIdle) return;
+    bonus.open();
+    sound.play('click');
+  };
+  const bonusButton = new BonusButton(openBonus);
+
   const refreshSoundButtons = (): void => {
     muteButton.setMuted(sound.muted);
     musicButton.setOn(sound.musicAudible);
@@ -102,7 +115,7 @@ async function start(): Promise<void> {
   const musicButton = new MusicButton(toggleMusic);
 
   // La portada tiene sus propios botones de música e información: los de las esquinas esperan.
-  const gameOnly = [scene, infoButton, musicButton];
+  const gameOnly = [scene, infoButton, bonusButton, musicButton];
   const showGame = (visible: boolean): void => {
     for (const item of gameOnly) item.visible = visible;
   };
@@ -127,9 +140,11 @@ async function start(): Promise<void> {
     scene,
     startScreen,
     infoButton,
+    bonusButton,
     scene.celebration,
     muteButton,
     musicButton,
+    bonus,
     info,
   );
 
@@ -142,6 +157,8 @@ async function start(): Promise<void> {
     startScreen.layout(screen.scene);
     scene.celebration.layout(width, height, screen.scene);
     info.layout(width, height);
+    bonus.layout(width, height);
+    bonusButton.layout(width);
     infoButton.layout(width);
     muteButton.layout(width);
     musicButton.layout(width);
@@ -154,7 +171,11 @@ async function start(): Promise<void> {
     scene.update(ticker.deltaMS);
     startScreen.update(ticker.deltaMS);
     scene.alpha = 1 - startScreen.alpha;
+    bonus.update(ticker.deltaMS);
     infoButton.setEnabled(scene.isIdle);
+    bonusButton.setEnabled(scene.isIdle);
+    // Durante el giro no cambia, para no adelantar que la tirada tiene premio.
+    if (!scene.isSpinning) bonusButton.setProgress(game.stars, game.bonuses);
   });
 
   window.addEventListener('keydown', (event) => {
@@ -164,10 +185,15 @@ async function start(): Promise<void> {
     else if (info.visible) {
       // Con la tabla abierta, la barra la cierra: nunca apuesta sin que se vea la máquina.
       if (['Space', 'Escape', 'KeyI'].includes(event.code)) closeInfo();
+    } else if (bonus.visible) {
+      if (event.code === 'Escape' || event.code === 'KeyB') bonus.close();
+      else if (event.code === 'Space') bonus.act();
+      else if (/^Digit[1-9]$/.test(event.code)) bonus.shoot(Number(event.code.slice(-1)) - 1);
     } else if (event.code === 'KeyI') openInfo();
     else if (startScreen.isOpen) {
       if (['Space', 'Enter'].includes(event.code)) enterGame();
-    } else if (event.code === 'Space') scene.act();
+    } else if (event.code === 'KeyB') openBonus();
+    else if (event.code === 'Space') scene.act();
   });
 }
 

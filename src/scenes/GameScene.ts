@@ -32,6 +32,7 @@ export class GameScene extends Container {
   readonly celebration: WinCelebration;
   private spinning = false;
   private counter: WinCounter | null = null;
+  private bonusEarned = false;
   private readonly auto = new AutoSpin();
   private autoMenuOpen = false;
   private status: Status = { message: '' };
@@ -47,6 +48,16 @@ export class GameScene extends Container {
     this.hud.y = HUD_Y;
     this.addChild(this.machine, this.hud);
     this.refreshHud({ message: '¡Buena suerte!' });
+  }
+
+  /** Tras un bono: el saldo ya ha cambiado y hay que enseñarlo. */
+  showBonusPaid(): void {
+    this.finishCelebration();
+    this.refreshHud({ message: 'Premio del bono cobrado' });
+  }
+
+  get isSpinning(): boolean {
+    return this.spinning;
   }
 
   /** Quieto: sin giro, tanda automática ni cartel de gran premio. */
@@ -89,6 +100,7 @@ export class GameScene extends Container {
     // Premios y saldo ya están decididos aquí. Lo que sigue solo los enseña a su tiempo.
     const { totalBet } = this.game;
     const round = this.game.spin();
+    this.bonusEarned = round.bonusEarned;
     this.spinning = true;
     this.refreshHud({ message: 'Girando…', balance: round.balanceAfterBet });
     void this.sound.startSpin();
@@ -168,7 +180,7 @@ export class GameScene extends Container {
   private showCounter({ shown, total }: WinCounter): void {
     this.celebration.setAmount(shown);
     this.refreshHud({
-      message: `¡Premio! +${formatCredits(shown)}`,
+      message: `¡Premio! +${formatCredits(shown)}${this.bonusEarned ? ' · ¡Nuevo bono!' : ''}`,
       balance: this.game.balance - total + shown,
       highlight: true,
     });
