@@ -3,6 +3,8 @@ import { VISIBLE_ROWS } from '../config/layout';
 import { PAYLINES } from '../config/paylines';
 import { PAYTABLE } from '../config/paytable';
 import { REEL_STRIPS } from '../config/reelStrips';
+import { BonusGame } from './BonusGame';
+import { BonusMeter } from './bonusMeter';
 import type { Rng } from './rng';
 import { drawOutcome, type SpinOutcome } from './spinOutcome';
 import { findWins, type LineWin } from './wins';
@@ -12,6 +14,8 @@ export interface Round extends SpinOutcome {
   totalWin: number;
   /** Saldo tras descontar la apuesta: el que se enseña mientras giran las ruedas. */
   balanceAfterBet: number;
+  /** La tirada ha completado las estrellas de un bono. */
+  bonusEarned: boolean;
 }
 
 /** Reglas del juego: saldo, apuesta y tiradas. No sabe nada de la pantalla. */
@@ -19,7 +23,23 @@ export class SlotGame {
   private credits = STARTING_BALANCE;
   private lineBetIndex = DEFAULT_LINE_BET_INDEX;
 
+  private readonly meter = new BonusMeter();
+  private bonus: BonusGame | null = null;
+
   constructor(private readonly rng: Rng) {}
+
+  get stars(): number {
+    return this.meter.stars;
+  }
+
+  get bonuses(): number {
+    return this.meter.bonuses;
+  }
+
+  /** Apuesta por línea del próximo bono, o `undefined` si no hay ninguno. */
+  get nextBonusValue(): number | undefined {
+    return this.meter.nextValue;
+  }
 
   get balance(): number {
     return this.credits;
@@ -60,7 +80,23 @@ export class SlotGame {
     const balanceAfterBet = this.credits - this.totalBet;
 
     this.credits = balanceAfterBet + totalWin;
-    return { ...outcome, wins, totalWin, balanceAfterBet };
+    const bonusEarned = totalWin > 0 && this.meter.addStar(this.lineBet);
+    return { ...outcome, wins, totalWin, balanceAfterBet, bonusEarned };
+  }
+
+  /** Gasta un bono y empieza el minijuego. */
+  startBonus(): BonusGame {
+    if (this.bonus && !this.bonus.isOver) throw new Error('Ya hay un bono en juego');
+    this.bonus = new BonusGame(this.rng, this.meter.take());
+    return this.bonus;
+  }
+
+  /** Dispara en el bono en juego y paga al momento lo que esconda el platillo. */
+  shootBonus(target: number): number {
+    if (!this.bonus) throw new Error('No hay ningún bono en juego');
+    const prize = this.bonus.shoot(target);
+    this.credits += prize;
+    return prize;
   }
 
   /** Vuelve a dar los créditos iniciales, solo cuando ya no se puede jugar. */

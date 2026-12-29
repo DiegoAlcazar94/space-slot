@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BONUS_SHOTS, STARS_PER_BONUS } from '../config/bonus';
 import { LINE_BETS, STARTING_BALANCE } from '../config/credits';
 import { PAYTABLE } from '../config/paytable';
 import { REEL_STRIPS } from '../config/reelStrips';
@@ -9,7 +10,7 @@ import { SlotGame } from './SlotGame';
 /** RNG que siempre deja las ruedas en las mismas paradas. */
 function fixedRng(stops: readonly number[]): Rng {
   let calls = 0;
-  return { nextInt: () => stops[calls++ % stops.length]! };
+  return { nextInt: (max) => stops[calls++ % stops.length]! % max };
 }
 
 const stopsWithTopRow = (...symbols: SymbolId[]) =>
@@ -67,6 +68,29 @@ describe('SlotGame', () => {
     expect(game.isBroke).toBe(true);
     game.refill();
     expect(game.balance).toBe(STARTING_BALANCE);
+  });
+
+  it('las tiradas con premio dan un bono, y el bono se cobra', () => {
+    const game = new SlotGame(fixedRng(stopsWithTopRow('planet', 'planet', 'planet')));
+    expect(() => game.startBonus()).toThrow('bonos');
+    for (let i = 1; i < STARS_PER_BONUS; i++) expect(game.spin().bonusEarned).toBe(false);
+    expect(game.spin().bonusEarned).toBe(true);
+    expect(game.nextBonusValue).toBe(game.lineBet);
+
+    const before = game.balance;
+    const bonus = game.startBonus();
+    expect(game.bonuses).toBe(0);
+    expect(() => game.startBonus()).toThrow('en juego');
+    for (let target = 0; target < BONUS_SHOTS; target++) game.shootBonus(target);
+    expect(bonus.total).toBeGreaterThan(0);
+    expect(game.balance).toBe(before + bonus.total);
+    expect(() => game.shootBonus(5)).toThrow('platillo');
+  });
+
+  it('una tirada sin premio no da estrella', () => {
+    const game = new SlotGame(fixedRng(LOSING_STOPS));
+    game.spin();
+    expect(game.stars).toBe(0);
   });
 
   it('las cuentas cuadran y el saldo nunca es negativo', () => {
