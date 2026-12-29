@@ -5,6 +5,8 @@
 Máquina slot de 3 ruedas con temática espacial, hecha con **TypeScript** y **PixiJS**.
 Es un proyecto didáctico: se construye paso a paso y cada fase queda en el historial de commits.
 
+**[Jugar ahora](https://diegoalcazar94.github.io/space-slot/)** en el navegador, sin instalar nada.
+
 > Proyecto educativo, sin dinero real.
 
 ## Empezar
@@ -43,6 +45,11 @@ El botón de información, o la tecla **I**, abre la tabla de pagos con las lín
 La estrella de la esquina, o la tecla **B**, abre la sección de bonos.
 
 En desarrollo, añade `?seed=42` a la dirección para repetir siempre las mismas tiradas.
+
+## Publicación
+
+Cada cambio en `main` pasa los tests y, si todo va bien, se publica solo en GitHub Pages. Si algo
+falla, sigue en línea la versión anterior.
 
 ## Cómo se decide una tirada
 
