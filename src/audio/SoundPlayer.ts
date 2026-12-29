@@ -1,8 +1,14 @@
 import type { WinLevel } from '../config/celebration';
+import { renderMusic } from './music';
 import { scheduleSound, startSpinHum, type SoundName } from './sounds';
 
 const MASTER_VOLUME = 0.7;
-const STORAGE_KEY = 'space-slot:muted';
+/** La música acompaña: queda por debajo de los efectos, y más aún durante un premio. */
+const MUSIC_VOLUME = 0.4;
+const MUSIC_VOLUME_DURING_WIN = 0.1;
+
+const MUTED_KEY = 'space-slot:muted';
+const MUSIC_OFF_KEY = 'space-slot:music-off';
 /** Separación mínima entre monedas: más seguidas, serían un ruido continuo. */
 const COIN_GAP_S = 0.075;
 
@@ -15,6 +21,7 @@ const WIN_SOUNDS: Readonly<Record<WinLevel, SoundName>> = {
 interface Output {
   context: AudioContext;
   master: GainNode;
+  music: GainNode;
 }
 
 /**
@@ -23,7 +30,9 @@ interface Output {
  */
 export class SoundPlayer {
   private output: Output | null = null;
-  private isMuted = readMuted();
+  private isMuted = readFlag(MUTED_KEY);
+  private isMusicOn = !readFlag(MUSIC_OFF_KEY);
+  private musicRequested = false;
   private spinning = false;
   private stopHum: ((at: number) => void) | null = null;
   private winOutput: GainNode | null = null;
@@ -33,10 +42,16 @@ export class SoundPlayer {
     return this.isMuted;
   }
 
+  /** Si la música se oye de verdad: con todo en silencio, tampoco hay música. */
+  get musicAudible(): boolean {
+    return this.isMusicOn && !this.isMuted;
+  }
+
   /** Hay que llamarla dentro de una pulsación. También recupera el audio si se interrumpió. */
   unlock(): void {
     this.output ??= createOutput(this.isMuted);
     this.resume();
+    if (this.isMusicOn) void this.loadMusic();
   }
 
   suspend(): void {
@@ -50,10 +65,42 @@ export class SoundPlayer {
   /** Cambia el silencio y lo recuerda para la próxima visita. */
   toggleMuted(): void {
     this.isMuted = !this.isMuted;
-    saveMuted(this.isMuted);
+    saveFlag(MUTED_KEY, this.isMuted);
     if (!this.output) return;
     const { context, master } = this.output;
     master.gain.setTargetAtTime(this.isMuted ? 0 : MASTER_VOLUME, context.currentTime, 0.015);
+  }
+
+  /** Pedir música con todo en silencio devuelve también el sonido: si no, no se oiría nada. */
+  toggleMusic(): void {
+    this.isMusicOn = !this.musicAudible;
+    saveFlag(MUSIC_OFF_KEY, !this.isMusicOn);
+    if (this.isMusicOn && this.isMuted) this.toggleMuted();
+    if (this.isMusicOn) void this.loadMusic();
+    this.refreshMusicVolume();
+  }
+
+  /** La prepara una sola vez y la deja sonando en bucle; después solo cambia su volumen. */
+  private async loadMusic(): Promise<void> {
+    if (!this.output || this.musicRequested) return;
+    this.musicRequested = true;
+    const { context, music } = this.output;
+    try {
+      const buffer = await renderMusic();
+      const source = new AudioBufferSourceNode(context, { buffer, loop: true });
+      source.connect(music);
+      source.start();
+      this.refreshMusicVolume();
+    } catch (error) {
+      console.warn('[sonido] Sin música: el juego sigue igual', error);
+    }
+  }
+
+  private refreshMusicVolume(): void {
+    if (!this.output) return;
+    const { context, music } = this.output;
+    const volume = this.winOutput ? MUSIC_VOLUME_DURING_WIN : MUSIC_VOLUME;
+    music.gain.setTargetAtTime(this.isMusicOn ? volume : 0, context.currentTime, 0.15);
   }
 
   /**
@@ -106,12 +153,14 @@ export class SoundPlayer {
     this.winOutput = new GainNode(context);
     this.winOutput.connect(master);
     scheduleSound(this.winOutput, WIN_SOUNDS[level], context.currentTime);
+    this.refreshMusicVolume();
   }
 
   stopWin(): void {
     if (!this.output || !this.winOutput) return;
     this.winOutput.gain.setTargetAtTime(0, this.output.context.currentTime, 0.04);
     this.winOutput = null;
+    this.refreshMusicVolume();
   }
 }
 
@@ -121,7 +170,9 @@ function createOutput(muted: boolean): Output | null {
     const master = new GainNode(context, { gain: muted ? 0 : MASTER_VOLUME });
     // El compresor evita que se sature cuando coinciden varios efectos.
     master.connect(new DynamicsCompressorNode(context)).connect(context.destination);
-    return { context, master };
+    const music = new GainNode(context, { gain: 0 });
+    music.connect(master);
+    return { context, master, music };
   } catch (error) {
     console.warn('[sonido] No disponible: el juego sigue sin audio', error);
     return null;
@@ -129,17 +180,17 @@ function createOutput(muted: boolean): Output | null {
 }
 
 /** En navegación privada el almacenamiento puede estar bloqueado: se juega igual. */
-function readMuted(): boolean {
+function readFlag(key: string): boolean {
   try {
-    return localStorage.getItem(STORAGE_KEY) === '1';
+    return localStorage.getItem(key) === '1';
   } catch {
     return false;
   }
 }
 
-function saveMuted(muted: boolean): void {
+function saveFlag(key: string, value: boolean): void {
   try {
-    localStorage.setItem(STORAGE_KEY, muted ? '1' : '0');
+    localStorage.setItem(key, value ? '1' : '0');
   } catch {
     // Sin almacenamiento, la preferencia dura lo que dure la partida.
   }

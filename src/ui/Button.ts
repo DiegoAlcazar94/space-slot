@@ -10,7 +10,12 @@ interface ButtonOptions {
   height: number;
   fontSize: number;
   onPress: () => void;
+  /** Azul y discreto, para no competir con el botón principal. */
+  secondary?: boolean;
 }
+
+const PRIMARY = { shadow: 0x9c3d12, body: 0xff8a2b, border: 0xffd08a, text: 0x2b1206 };
+const SECONDARY = { shadow: 0x0c1030, body: 0x2a3270, border: 0x7f8cff, text: 0xffffff };
 
 /** Botón con relieve, centrado en su propia posición. */
 export class Button extends Container {
@@ -19,19 +24,20 @@ export class Button extends Container {
 
   private readonly maxLabelWidth: number;
 
-  constructor({ label, width, height, fontSize, onPress }: ButtonOptions) {
+  constructor({ label, width, height, fontSize, onPress, secondary }: ButtonOptions) {
     super();
+    const colors = secondary ? SECONDARY : PRIMARY;
 
     this.maxLabelWidth = Math.max(width - 44, width * 0.74);
     const radius = Math.min(width, height) / 2;
     const shadow = new Graphics()
       .roundRect(-width / 2, -height / 2 + 8, width, height, radius)
-      .fill(0x9c3d12);
+      .fill(colors.shadow);
     const body = new Graphics()
       .roundRect(-width / 2, -height / 2, width, height, radius)
-      .fill(0xff8a2b)
-      .stroke({ width: 5, color: 0xffd08a, alignment: 1 });
-    this.caption = new Text({ text: label, style: boldText(fontSize, 0x2b1206, 2) });
+      .fill(colors.body)
+      .stroke({ width: 5, color: colors.border, alignment: 1 });
+    this.caption = new Text({ text: label, style: boldText(fontSize, colors.text, 2) });
     this.caption.anchor.set(0.5);
 
     this.face.addChild(body, this.caption);

@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import { Container, Graphics, Sprite } from 'pixi.js';
 import type { Art } from '../art/loadArt';
 import {
   DESIGN_WIDTH,
@@ -13,6 +13,7 @@ import { INITIAL_STOPS, REEL_STRIPS } from '../config/reelStrips';
 import { BASE_FILLER_ROWS, EXTRA_FILLER_ROWS_PER_REEL } from '../config/spin';
 import type { LineWin } from '../logic/wins';
 import { Reel } from '../reels/Reel';
+import { createTitle } from '../ui/gameTitle';
 import { WinLines } from './WinLines';
 
 const FRAME_PADDING = 24;
@@ -26,8 +27,6 @@ const REELS_LEFT = (DESIGN_WIDTH - REELS_WIDTH) / 2;
 const OPENING_MARGIN = 10;
 
 const TITLE_Y = 78;
-const LOGO_MAX_WIDTH = 520;
-const LOGO_MAX_HEIGHT = 132;
 
 /** El mueble: título, marco, ruedas y líneas de premio. Muestra resultados, no los decide. */
 export class SlotMachine extends Container {
@@ -47,7 +46,9 @@ export class SlotMachine extends Container {
     const frame = createImageFrame(art);
     if (frame) this.addChild(frame.backing, ...this.reels, frame.image);
     else this.addChild(createDrawnFrame(), ...this.reels);
-    this.addChild(this.winLines, createTitle(art));
+    const title = createTitle(art);
+    title.position.set(DESIGN_WIDTH / 2, TITLE_Y);
+    this.addChild(this.winLines, title);
   }
 
   /**
@@ -122,28 +123,4 @@ function createImageFrame(art: Art): { backing: Graphics; image: Sprite } | null
     )
     .fill(0x0b0f2a);
   return { backing, image };
-}
-
-function createTitle(art: Art): Sprite | Text {
-  const logo = art.textures.logo;
-  let title: Sprite | Text;
-  if (logo) {
-    title = new Sprite(logo);
-    title.scale.set(Math.min(LOGO_MAX_WIDTH / logo.width, LOGO_MAX_HEIGHT / logo.height));
-  } else {
-    title = new Text({
-      text: 'SPACE SLOT',
-      style: {
-        fontFamily: 'Trebuchet MS, Arial, sans-serif',
-        fontSize: 68,
-        fontWeight: 'bold',
-        letterSpacing: 6,
-        fill: 0xffd45e,
-        stroke: { color: 0x3a1c71, width: 8, join: 'round' },
-      },
-    });
-  }
-  title.anchor.set(0.5);
-  title.position.set(DESIGN_WIDTH / 2, TITLE_Y);
-  return title;
 }

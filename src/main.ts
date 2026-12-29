@@ -9,7 +9,9 @@ import { GameScene } from './scenes/GameScene';
 import { LoadingScreen } from './scenes/LoadingScreen';
 import { InfoScreen } from './scenes/InfoScreen';
 import { layoutScreen } from './scenes/screenLayout';
+import { StartScreen } from './scenes/StartScreen';
 import { InfoButton } from './ui/InfoButton';
+import { MusicButton } from './ui/MusicButton';
 import { MuteButton } from './ui/MuteButton';
 
 /** En desarrollo, abrir el juego con `?seed=42` repite siempre las mismas tiradas. */
@@ -83,19 +85,51 @@ async function start(): Promise<void> {
   const info = new InfoScreen(art, closeInfo);
   const infoButton = new InfoButton(openInfo);
 
+  const refreshSoundButtons = (): void => {
+    muteButton.setMuted(sound.muted);
+    musicButton.setOn(sound.musicAudible);
+    startScreen.setMusicOn(sound.musicAudible);
+  };
   const toggleMuted = (): void => {
     sound.toggleMuted();
-    muteButton.setMuted(sound.muted);
+    refreshSoundButtons();
+  };
+  const toggleMusic = (): void => {
+    sound.toggleMusic();
+    refreshSoundButtons();
   };
   const muteButton = new MuteButton(sound.muted, toggleMuted);
+  const musicButton = new MusicButton(toggleMusic);
+
+  // La portada tiene sus propios botones de música e información: los de las esquinas esperan.
+  const gameOnly = [scene, infoButton, musicButton];
+  const showGame = (visible: boolean): void => {
+    for (const item of gameOnly) item.visible = visible;
+  };
+  const enterGame = (): void => {
+    if (!startScreen.isOpen) return;
+    startScreen.close();
+    showGame(true);
+    sound.play('winNormal');
+  };
+  const startScreen = new StartScreen(art, {
+    onPlay: enterGame,
+    onMusic: toggleMusic,
+    onInfo: openInfo,
+  });
+  showGame(false);
+  refreshSoundButtons();
+
   // El altavoz va encima del cartel: se puede silenciar también durante un gran premio.
   app.stage.addChild(
     background,
     characters,
     scene,
+    startScreen,
     infoButton,
     scene.celebration,
     muteButton,
+    musicButton,
     info,
   );
 
@@ -105,10 +139,12 @@ async function start(): Promise<void> {
     background.layout(width, height);
     characters.layout(screen.characters);
     scene.layout(screen.scene);
+    startScreen.layout(screen.scene);
     scene.celebration.layout(width, height, screen.scene);
     info.layout(width, height);
     infoButton.layout(width);
     muteButton.layout(width);
+    musicButton.layout(width);
   };
   layout();
   app.renderer.on('resize', layout);
@@ -116,6 +152,8 @@ async function start(): Promise<void> {
   app.ticker.add((ticker) => {
     background.update(ticker.deltaMS);
     scene.update(ticker.deltaMS);
+    startScreen.update(ticker.deltaMS);
+    scene.alpha = 1 - startScreen.alpha;
     infoButton.setEnabled(scene.isIdle);
   });
 
@@ -127,7 +165,9 @@ async function start(): Promise<void> {
       // Con la tabla abierta, la barra la cierra: nunca apuesta sin que se vea la máquina.
       if (['Space', 'Escape', 'KeyI'].includes(event.code)) closeInfo();
     } else if (event.code === 'KeyI') openInfo();
-    else if (event.code === 'Space') scene.act();
+    else if (startScreen.isOpen) {
+      if (['Space', 'Enter'].includes(event.code)) enterGame();
+    } else if (event.code === 'Space') scene.act();
   });
 }
 

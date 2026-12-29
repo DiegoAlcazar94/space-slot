@@ -25,13 +25,18 @@ npm run dev
 | `npm run build` | Genera la versión de producción en `dist/` |
 | `npm run preview` | Sirve la versión de producción en local |
 
+El juego abre con una portada: **JUGAR**, la barra espaciadora o Intro llevan a la máquina.
+Desde ella también se puede quitar la música y leer la información.
+
 Para tirar, pulsa **GIRAR** o la barra espaciadora.
 Un premio de 20 veces la apuesta o más abre el cartel de gran premio: otra pulsación lo adelanta.
 
 **AUTO** deja elegir 10, 20, 50 o infinitas tiradas seguidas. Se detiene con **PARAR**, con la barra espaciadora, al salir un
 gran premio o si no queda saldo para la apuesta. Las opciones están en `src/config/autoSpin.ts`.
 
-El altavoz de la esquina, o la tecla **M**, quita y pone el sonido.
+El altavoz de la esquina, o la tecla **M**, quita y pone todo el sonido.
+La nota musical, a su lado, quita solo la música. El navegador no deja sonar nada hasta la primera
+pulsación, así que la música empieza entonces.
 
 El botón de información, o la tecla **I**, abre la tabla de pagos con las líneas y las reglas.
 
@@ -52,13 +57,13 @@ se reserva para tests y simulaciones.
 src/
   main.ts      Arranque de PixiJS y adaptación a la pantalla
   art/         Carga y medida de las imágenes
-  audio/       Efectos de sonido, creados por código
+  audio/       Efectos de sonido y música, creados por código
   assets/art/  Imágenes del juego (ver su propio README)
   config/      Medidas, símbolos, tiras, líneas, pagos y apuestas
   logic/       RNG, premios, saldo y apuesta (sin nada visual)
   math/        Cálculo exacto del retorno y simulador
   reels/       Ruedas, movimiento del giro y símbolos
-  scenes/      Fondo, pantalla de carga, máquina, tabla de pagos, celebraciones y líneas de premio
+  scenes/      Fondo, carga, portada, máquina, tabla de pagos, celebraciones y líneas de premio
   ui/          Botones, saldo y apuesta
 ```
 

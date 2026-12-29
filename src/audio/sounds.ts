@@ -9,6 +9,10 @@ export interface Tone {
   length: number;
   /** De 0 a 1. */
   volume: number;
+  /** Lo que tarda en llegar a su volumen. Si falta, es casi inmediato. */
+  attack?: number;
+  /** Temblor de la nota, como parte de su frecuencia: 0,01 es un 1 %. */
+  vibrato?: number;
 }
 
 const NOTE = {
@@ -68,11 +72,21 @@ export type SoundName = keyof typeof SOUNDS;
 
 /** Tiempo de subida y bajada del volumen: sin él, cada nota haría un chasquido. */
 const EDGE = 0.006;
+const VIBRATO_HZ = 5.5;
 
 /** Programa un efecto en `output`. `pitch` lo hace más agudo (más de 1) o más grave. */
 export function scheduleSound(output: AudioNode, name: SoundName, when: number, pitch = 1): void {
-  const tones: readonly Tone[] = SOUNDS[name];
-  for (const { wave, from, to = from, start, length, volume } of tones) {
+  scheduleTones(output, SOUNDS[name], when, pitch);
+}
+
+export function scheduleTones(
+  output: AudioNode,
+  tones: readonly Tone[],
+  when: number,
+  pitch = 1,
+): void {
+  for (const tone of tones) {
+    const { wave, from, to = from, start, length, volume, attack = EDGE, vibrato } = tone;
     const begin = when + start;
     const end = begin + length;
     const oscillator = new OscillatorNode(output.context, { type: wave, frequency: from * pitch });
@@ -81,9 +95,17 @@ export function scheduleSound(output: AudioNode, name: SoundName, when: number, 
 
     const envelope = new GainNode(output.context, { gain: 0 });
     envelope.gain.setValueAtTime(0, begin);
-    envelope.gain.linearRampToValueAtTime(volume, begin + EDGE);
+    envelope.gain.linearRampToValueAtTime(volume, begin + attack);
     envelope.gain.setValueAtTime(volume, begin + length * 0.4);
     envelope.gain.linearRampToValueAtTime(0, end);
+
+    if (vibrato) {
+      const wobble = new OscillatorNode(output.context, { type: 'sine', frequency: VIBRATO_HZ });
+      const depth = new GainNode(output.context, { gain: from * pitch * vibrato });
+      wobble.connect(depth).connect(oscillator.frequency);
+      wobble.start(begin);
+      wobble.stop(end);
+    }
 
     oscillator.connect(envelope).connect(output);
     oscillator.start(begin);
