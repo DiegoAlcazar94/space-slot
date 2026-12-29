@@ -1,5 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import type { Art } from '../art/loadArt';
+import { STARS_PER_BONUS } from '../config/bonus';
 import { VISIBLE_ROWS } from '../config/layout';
 import { PAYLINES } from '../config/paylines';
 import { PAYTABLE } from '../config/paytable';
@@ -14,7 +15,7 @@ import { LINE_COLORS } from './WinLines';
 const BLOCK_WIDTH = 660;
 const PADDING = 36;
 const PRIZES_HEIGHT = 500;
-const RULES_HEIGHT = 462;
+const RULES_HEIGHT = 532;
 const CELL_HEIGHT = 136;
 const SCREEN_MARGIN = 0.97;
 
@@ -137,7 +138,8 @@ export class InfoScreen extends Container {
       text: [
         `• Las ${PAYLINES.length} líneas juegan en cada tirada.`,
         '• Si aciertas varias líneas, los premios se suman.',
-        `• De media, y a muy largo plazo, devuelve el ${formatPercent(rtp)} de lo apostado. En una partida puede pasar cualquier cosa.`,
+        `• Cada tirada con premio da una estrella. Con ${STARS_PER_BONUS} estrellas consigues un bono para el minijuego.`,
+        `• De media, y a muy largo plazo, devuelve el ${formatPercent(rtp)} de lo apostado, bonos incluidos. En una partida puede pasar cualquier cosa.`,
         '• Los créditos son ficticios: no se juega con dinero real.',
       ].join('\n'),
       style: { ...boldText(25, 0xe6e9ff), wordWrap: true, wordWrapWidth: BLOCK_WIDTH, lineHeight: 35 },

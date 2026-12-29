@@ -40,6 +40,8 @@ pulsación, así que la música empieza entonces.
 
 El botón de información, o la tecla **I**, abre la tabla de pagos con las líneas y las reglas.
 
+La estrella de la esquina, o la tecla **B**, abre la sección de bonos.
+
 En desarrollo, añade `?seed=42` a la dirección para repetir siempre las mismas tiradas.
 
 ## Cómo se decide una tirada
@@ -60,10 +62,10 @@ src/
   audio/       Efectos de sonido y música, creados por código
   assets/art/  Imágenes del juego (ver su propio README)
   config/      Medidas, símbolos, tiras, líneas, pagos y apuestas
-  logic/       RNG, premios, saldo y apuesta (sin nada visual)
+  logic/       RNG, premios, saldo, apuesta y bonos (sin nada visual)
   math/        Cálculo exacto del retorno y simulador
   reels/       Ruedas, movimiento del giro y símbolos
-  scenes/      Fondo, carga, portada, máquina, tabla de pagos, celebraciones y líneas de premio
+  scenes/      Fondo, carga, portada, máquina, tabla de pagos, bonos, celebraciones y líneas de premio
   ui/          Botones, saldo y apuesta
 ```
 
@@ -87,6 +89,20 @@ y el premio multiplica la apuesta de esa línea.
 | Planeta | 7 de 24 | x6 |
 
 Los créditos son ficticios: se empieza con 1.000 y se recargan gratis al agotarse.
+
+## Bonos
+
+Cada tirada con premio da una estrella, y 10 estrellas dan un bono: de media, uno cada 40 tiradas.
+Con él se juega a **Caza de platillos**: hay 9 platillos, se dispara a 3 y se cobra lo que escondan
+(también con las teclas del 1 al 9).
+
+- Los premios se barajan antes del primer disparo y no se mueven: la elección es real. Al terminar
+  se enseña lo que había en los demás.
+- Siempre se gana algo: entre 0,4 y 8 veces la apuesta total, y 3,33 de media.
+- El bono vale la apuesta **media** de sus 10 estrellas. Así no sirve reunirlas apostando poco y
+  subir la apuesta en la última.
+
+Los valores están en `src/config/bonus.ts`.
 
 ## Matemáticas
 
