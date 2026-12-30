@@ -80,6 +80,15 @@ export class GameScene extends Container {
     this.refreshHud({ message: '¡Buena suerte!' });
   }
 
+  /** Partida recuperada: enseña lo que quedaba pendiente. */
+  welcomeBack(): void {
+    this.freeShown = this.game.freeSpins;
+    this.freePause = FREE_SPIN_PAUSE_MS;
+    this.refreshHud({
+      message: this.freeShown > 0 ? 'Sigues con tus tiradas gratis' : 'Seguimos donde lo dejaste',
+    });
+  }
+
   /** Tras un bono: el saldo ya ha cambiado y hay que enseñarlo. */
   showBonusPaid(): void {
     this.finishCelebration();

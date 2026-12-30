@@ -1,7 +1,8 @@
 import { Application } from 'pixi.js';
 import { hasArt, loadArt, type Art } from './art/loadArt';
 import { SoundPlayer } from './audio/SoundPlayer';
-import { createCryptoRng, createSeededRng, type Rng } from './logic/rng';
+import { createCryptoRng, createSeededRng } from './logic/rng';
+import { parseGame, serializeGame } from './logic/savedGame';
 import { SlotGame } from './logic/SlotGame';
 import { Background } from './scenes/Background';
 import { BonusScreen } from './scenes/BonusScreen';
@@ -18,11 +19,40 @@ import { InfoButton } from './ui/InfoButton';
 import { MusicButton } from './ui/MusicButton';
 import { MuteButton } from './ui/MuteButton';
 
-/** En desarrollo, abrir el juego con `?seed=42` repite siempre las mismas tiradas. */
-function chooseRng(): Rng {
+const SAVE_KEY = 'space-slot:game';
+
+/**
+ * Continúa la partida guardada en este navegador. En desarrollo, abrir el juego con `?seed=42`
+ * empieza siempre de cero y repite las mismas tiradas, sin tocar lo guardado.
+ */
+function createGame(): { game: SlotGame; isRestored: boolean } {
   const seed = new URLSearchParams(window.location.search).get('seed');
-  if (import.meta.env.DEV && seed) return createSeededRng(Number(seed));
-  return createCryptoRng();
+  if (import.meta.env.DEV && seed) {
+    return { game: new SlotGame(createSeededRng(Number(seed))), isRestored: false };
+  }
+  const saved = parseGame(readSave());
+  const game = new SlotGame(createCryptoRng(), {
+    saved,
+    onChange: (state) => writeSave(serializeGame(state)),
+  });
+  return { game, isRestored: saved !== undefined };
+}
+
+/** En navegación privada el almacenamiento puede estar bloqueado: se juega igual, sin guardar. */
+function readSave(): string | null {
+  try {
+    return localStorage.getItem(SAVE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeSave(text: string): void {
+  try {
+    localStorage.setItem(SAVE_KEY, text);
+  } catch {
+    // Sin almacenamiento, la partida dura lo que dure la página.
+  }
 }
 
 /** Espera a las imágenes enseñando el progreso. Sin imágenes, no hay nada que esperar. */
@@ -74,15 +104,17 @@ async function start(): Promise<void> {
   const art = await loadWithProgress(app);
   const background = new Background(art);
   const characters = new Characters(art);
-  const game = new SlotGame(chooseRng());
+  const { game, isRestored } = createGame();
   const scene = new GameScene(game, sound, art, () => openDouble());
+  if (isRestored) scene.welcomeBack();
 
   const closeInfo = (): void => {
     info.close();
     sound.play('click');
   };
   const openInfo = (): void => {
-    if (!scene.isIdle) return;
+    // En la portada no se juega nada, aunque queden tiradas gratis de la partida anterior.
+    if (!startScreen.isOpen && !scene.isIdle) return;
     info.open(game.lineBet);
     sound.play('click');
   };
@@ -194,7 +226,8 @@ async function start(): Promise<void> {
 
   app.ticker.add((ticker) => {
     background.update(ticker.deltaMS);
-    scene.update(ticker.deltaMS);
+    // Las tiradas gratis pendientes esperan a que se pulse JUGAR.
+    if (!startScreen.isOpen) scene.update(ticker.deltaMS);
     startScreen.update(ticker.deltaMS);
     scene.alpha = 1 - startScreen.alpha;
     bonus.update(ticker.deltaMS);

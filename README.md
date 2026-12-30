@@ -101,6 +101,17 @@ El **átomo** es el comodín: vale por cualquier símbolo para completar una lí
 
 Los créditos son ficticios: se empieza con 1.000 y se recargan gratis al agotarse.
 
+## Partida guardada
+
+El saldo, la apuesta, las estrellas, los bonos, las tiradas gratis y el bote se guardan en el
+navegador y siguen ahí al volver. Cada dispositivo tiene su partida, y borrar los datos del
+navegador la borra.
+
+- Se guarda al decidir cada resultado, antes de la animación: recargar no deshace una tirada.
+- Si se cierra a mitad de los platillos, se cobran los disparos que faltan. A mitad de la fuga, se
+  sale con lo ganado o, si no se había abierto ninguna escotilla, se devuelve el bono.
+- Con `?seed=` no se lee ni se guarda nada.
+
 ## Tiradas gratis
 
 Un **portal** en cada rueda, en cualquier fila, da 6 tiradas gratis: de media, una vez cada 64
