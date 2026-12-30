@@ -115,6 +115,13 @@ más opciones en la misma proporción, así que ninguna apuesta sale mejor que o
 bote de cada partida; compartirlo entre jugadores necesita el servidor. Los valores están en
 `src/config/jackpot.ts`.
 
+## Doblar o nada
+
+Tras un premio de línea aparece **DOBLAR** (o la tecla **D**): hay dos cartas y una esconde un
+platillo. Acertarla dobla el premio y fallar lo pierde. Se puede repetir hasta 5 veces, y cobrar
+antes de cada una. La carta buena se decide antes de elegir y la probabilidad es del 50 % exacto:
+a la larga ni da ni quita, así que no cambia el retorno. El bote y las tiradas gratis no se doblan.
+
 ## Bonos
 
 Cada tirada con premio da una estrella, y 10 estrellas dan un bono: de media, uno cada 39 tiradas.

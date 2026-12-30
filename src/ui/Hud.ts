@@ -6,6 +6,10 @@ import { boldText, formatCredits, formatSpins } from './textStyle';
 
 const MESSAGE_Y = 34;
 const CONTROLS_Y = 142;
+const MESSAGE_WIDTH = 720;
+const DOUBLE_X = 650;
+/** Con el botón de doblar a la derecha, el mensaje se queda con el resto del ancho. */
+const MESSAGE_WITH_DOUBLE = { x: 290, width: 520 };
 const BALANCE_X = 110;
 const BALANCE_WIDTH = 200;
 const ACTION_X = 312;
@@ -23,6 +27,8 @@ export interface HudState {
   auto: { label: string; enabled: boolean };
   /** Enseña las opciones de tiradas automáticas en el lugar del mensaje. */
   autoMenuOpen: boolean;
+  /** Enseña el botón de doblar el premio. */
+  canDouble: boolean;
   canLowerBet: boolean;
   canRaiseBet: boolean;
 }
@@ -32,6 +38,7 @@ interface HudActions {
   onAuto: () => void;
   onChooseAuto: (spins: number) => void;
   onChangeBet: (step: 1 | -1) => void;
+  onDouble: () => void;
 }
 
 /** Zona inferior: mensaje, saldo, botón principal y apuesta. Solo pinta el estado que recibe. */
@@ -42,10 +49,11 @@ export class Hud extends Container {
   private readonly actionButton: Button;
   private readonly autoButton: Button;
   private readonly autoMenu: Container;
+  private readonly doubleButton: Button;
   private readonly lowerBetButton: Button;
   private readonly raiseBetButton: Button;
 
-  constructor({ onAction, onAuto, onChooseAuto, onChangeBet }: HudActions) {
+  constructor({ onAction, onAuto, onChooseAuto, onChangeBet, onDouble }: HudActions) {
     super();
 
     this.actionButton = new Button({
@@ -80,6 +88,16 @@ export class Hud extends Container {
     this.lowerBetButton = betButton('−', -1);
     this.raiseBetButton = betButton('+', 1);
 
+    this.doubleButton = new Button({
+      label: 'DOBLAR',
+      width: 176,
+      height: 62,
+      fontSize: 27,
+      onPress: onDouble,
+      secondary: true,
+    });
+    this.doubleButton.position.set(DOUBLE_X, MESSAGE_Y);
+
     this.autoMenu = createAutoMenu(onChooseAuto);
     this.autoMenu.position.set(DESIGN_WIDTH / 2, MESSAGE_Y);
 
@@ -88,6 +106,7 @@ export class Hud extends Container {
 
     this.addChild(
       this.message,
+      this.doubleButton,
       this.autoMenu,
       ...this.createPanel(BALANCE_X, BALANCE_WIDTH, 'SALDO', this.balance),
       ...this.createPanel(BET_X, BET_WIDTH, 'APUESTA', this.bet),
@@ -101,7 +120,13 @@ export class Hud extends Container {
   show(state: HudState): void {
     this.message.visible = !state.autoMenuOpen;
     this.autoMenu.visible = state.autoMenuOpen;
+    const canDouble = state.canDouble && !state.autoMenuOpen;
+    this.doubleButton.visible = canDouble;
     this.message.text = state.message;
+    this.message.x = canDouble ? MESSAGE_WITH_DOUBLE.x : DESIGN_WIDTH / 2;
+    this.message.scale.set(1);
+    const maxWidth = canDouble ? MESSAGE_WITH_DOUBLE.width : MESSAGE_WIDTH;
+    this.message.scale.set(Math.min(1, maxWidth / this.message.width));
     this.message.style.fill = state.highlight ? 0xffd45e : 0xc3cbff;
     this.balance.text = formatCredits(state.balance);
     // Un saldo muy grande se encoge para no salirse de su panel.

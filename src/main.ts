@@ -6,6 +6,7 @@ import { SlotGame } from './logic/SlotGame';
 import { Background } from './scenes/Background';
 import { BonusScreen } from './scenes/BonusScreen';
 import { Characters } from './scenes/Characters';
+import { DoubleScreen } from './scenes/DoubleScreen';
 import { GameScene } from './scenes/GameScene';
 import { LoadingScreen } from './scenes/LoadingScreen';
 import { InfoScreen } from './scenes/InfoScreen';
@@ -73,7 +74,7 @@ async function start(): Promise<void> {
   const background = new Background(art);
   const characters = new Characters(art);
   const game = new SlotGame(chooseRng());
-  const scene = new GameScene(game, sound, art);
+  const scene = new GameScene(game, sound, art, () => openDouble());
 
   const closeInfo = (): void => {
     info.close();
@@ -96,6 +97,19 @@ async function start(): Promise<void> {
     sound.play('click');
   };
   const bonusButton = new BonusButton(openBonus);
+
+  const double = new DoubleScreen(art, game, sound, {
+    onChange: () => scene.refreshBalance(),
+    onClose: (amount, stake) => {
+      scene.showDoubleResult(amount, stake);
+      sound.play(amount > stake ? 'winNormal' : 'click');
+    },
+  });
+  const openDouble = (): void => {
+    if (!scene.canDouble) return;
+    double.open();
+    sound.play('click');
+  };
 
   const refreshSoundButtons = (): void => {
     muteButton.setMuted(sound.muted);
@@ -144,6 +158,7 @@ async function start(): Promise<void> {
     muteButton,
     musicButton,
     bonus,
+    double,
     info,
   );
 
@@ -157,6 +172,7 @@ async function start(): Promise<void> {
     scene.celebration.layout(width, height, screen.scene);
     info.layout(width, height);
     bonus.layout(width, height);
+    double.layout(width, height);
     bonusButton.layout(width);
     infoButton.layout(width);
     muteButton.layout(width);
@@ -171,6 +187,7 @@ async function start(): Promise<void> {
     startScreen.update(ticker.deltaMS);
     scene.alpha = 1 - startScreen.alpha;
     bonus.update(ticker.deltaMS);
+    double.update(ticker.deltaMS);
     infoButton.setEnabled(scene.isIdle);
     bonusButton.setEnabled(scene.isIdle);
     // Durante el giro no cambia, para no adelantar que la tirada tiene premio.
@@ -188,10 +205,15 @@ async function start(): Promise<void> {
       if (event.code === 'Escape' || event.code === 'KeyB') bonus.close();
       else if (event.code === 'Space') bonus.act();
       else if (/^Digit[1-9]$/.test(event.code)) bonus.shoot(Number(event.code.slice(-1)) - 1);
+    } else if (double.visible) {
+      if (['Space', 'Enter', 'Escape'].includes(event.code)) double.act();
+      else if (event.code === 'Digit1') double.pick(0);
+      else if (event.code === 'Digit2') double.pick(1);
     } else if (event.code === 'KeyI') openInfo();
     else if (startScreen.isOpen) {
       if (['Space', 'Enter'].includes(event.code)) enterGame();
     } else if (event.code === 'KeyB') openBonus();
+    else if (event.code === 'KeyD') openDouble();
     else if (event.code === 'Space') scene.act();
   });
 }

@@ -6,6 +6,7 @@ import { PAYTABLE } from '../config/paytable';
 import { REEL_STRIPS } from '../config/reelStrips';
 import { BonusGame } from './BonusGame';
 import { BonusMeter } from './bonusMeter';
+import { DoubleGame, type Card } from './DoubleGame';
 import { FreeSpinsRound, hasPortals, type FreeSpinsSummary } from './freeSpins';
 import { Jackpot } from './Jackpot';
 import type { Rng } from './rng';
@@ -38,6 +39,8 @@ export class SlotGame {
   private readonly meter = new BonusMeter();
   private readonly freeRound = new FreeSpinsRound();
   private readonly pot = new Jackpot();
+  private doubleStake = 0;
+  private double: DoubleGame | null = null;
   private bonus: BonusGame | null = null;
 
   constructor(private readonly rng: Rng) {}
@@ -63,6 +66,14 @@ export class SlotGame {
   /** Valor actual del bote, con decimales. */
   get jackpot(): number {
     return this.pot.amount;
+  }
+
+  /**
+   * Premio de línea que se puede doblar, o 0. Vale para la última tirada, mientras no se haga
+   * otra cosa. Ni el bote ni las tiradas gratis se pueden doblar.
+   */
+  get doubleOffer(): number {
+    return this.doubleStake;
   }
 
   get balance(): number {
@@ -91,6 +102,7 @@ export class SlotGame {
   }
 
   changeBet(step: 1 | -1): void {
+    this.doubleStake = 0;
     if (this.canChangeBet(step)) this.lineBetIndex += step;
   }
 
@@ -115,6 +127,7 @@ export class SlotGame {
     const bonusEarned = wins.length > 0 && this.meter.addStar(this.lineBet);
     const freeSpinsWon = hasPortals(outcome.grid) ? FREE_SPINS : 0;
     if (freeSpinsWon > 0) this.freeRound.award();
+    this.doubleStake = free || freeSpinsWon > 0 ? 0 : totalWin - jackpot;
     const freeSummary = free ? this.freeRound.settle(totalWin) : undefined;
     return {
       ...outcome,
@@ -129,9 +142,27 @@ export class SlotGame {
     };
   }
 
+  /** Empieza el doblar o nada con el último premio. Ya está en el saldo y ahí sigue. */
+  startDouble(): DoubleGame {
+    if (this.doubleStake === 0) throw new Error('No hay ningún premio que doblar');
+    this.double = new DoubleGame(this.rng, this.doubleStake);
+    this.doubleStake = 0;
+    return this.double;
+  }
+
+  /** Elige carta: suma otra vez lo que hay en juego o lo resta del saldo. */
+  pickCard(card: Card): boolean {
+    if (!this.double) throw new Error('No hay ningún premio en juego');
+    const { amount } = this.double;
+    const won = this.double.pick(card);
+    this.credits += won ? amount : -amount;
+    return won;
+  }
+
   /** Gasta un bono y empieza el minijuego. */
   startBonus(): BonusGame {
     if (this.bonus && !this.bonus.isOver) throw new Error('Ya hay un bono en juego');
+    this.doubleStake = 0;
     this.bonus = new BonusGame(this.rng, this.meter.take());
     return this.bonus;
   }

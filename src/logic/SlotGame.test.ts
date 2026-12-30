@@ -99,6 +99,31 @@ describe('SlotGame', () => {
     expect(game.stars).toBe(0);
   });
 
+  it('doblar suma o resta justo lo que hay en juego', () => {
+    const game = new SlotGame(fixedRng(stopsWithTopRow('planet', 'planet', 'planet')));
+    expect(() => game.startDouble()).toThrow('doblar');
+    const { totalWin } = game.spin();
+    const balance = game.balance;
+    expect(game.doubleOffer).toBe(totalWin);
+
+    const double = game.startDouble();
+    expect(game.doubleOffer).toBe(0);
+    let expected = balance;
+    while (!double.isOver) {
+      const stake = double.amount;
+      expected += game.pickCard(0) ? stake : -stake;
+      expect(game.balance).toBe(expected);
+    }
+    expect(() => game.pickCard(0)).toThrow('doblar');
+  });
+
+  it('solo se puede doblar el último premio', () => {
+    const game = new SlotGame(fixedRng(stopsWithTopRow('planet', 'planet', 'planet')));
+    game.spin();
+    game.changeBet(1);
+    expect(game.doubleOffer).toBe(0);
+  });
+
   it('una tirada sin premio no da estrella', () => {
     const game = new SlotGame(fixedRng(LOSING_STOPS));
     game.spin();

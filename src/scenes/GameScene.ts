@@ -43,6 +43,7 @@ export class GameScene extends Container {
     onAuto: () => this.pressAuto(),
     onChooseAuto: (spins) => this.startAuto(spins),
     onChangeBet: (step) => this.changeBet(step),
+    onDouble: () => this.onDouble(),
   });
   /** Va aparte de la escena porque cubre toda la pantalla, no solo la máquina. */
   readonly celebration: WinCelebration;
@@ -67,6 +68,7 @@ export class GameScene extends Container {
     private readonly game: SlotGame,
     private readonly sound: SoundPlayer,
     art: Art,
+    private readonly onDouble: () => void,
   ) {
     super();
     this.machine = new SlotMachine(art);
@@ -82,6 +84,21 @@ export class GameScene extends Container {
   showBonusPaid(): void {
     this.finishCelebration();
     this.refreshHud({ message: 'Premio del bono cobrado' });
+  }
+
+  /** Hay un premio recién cobrado que se puede doblar. */
+  get canDouble(): boolean {
+    return this.isIdle && this.counter === null && this.game.doubleOffer > 0;
+  }
+
+  /** Durante el doblar o nada, el saldo cambia con cada carta. */
+  refreshBalance(): void {
+    this.refreshHud({ message: '' });
+  }
+
+  showDoubleResult(amount: number, stake: number): void {
+    if (amount === 0) this.refreshHud({ message: `Has perdido los ${formatCredits(stake)} del premio` });
+    else this.refreshHud({ message: `Premio cobrado: +${formatCredits(amount)}`, highlight: true });
   }
 
   get isSpinning(): boolean {
@@ -232,7 +249,10 @@ export class GameScene extends Container {
       this.showCounter(this.counter);
       if (this.counter.isCounting) this.sound.coin();
       else this.celebration.stopRain();
-      if (this.counter.isDone) this.finishCelebration();
+      if (this.counter.isDone) {
+        this.finishCelebration();
+        this.refreshHud(this.status);
+      }
     }
     this.celebration.update(deltaMS);
 
@@ -346,6 +366,7 @@ export class GameScene extends Container {
         enabled: auto || (idle && canSpin),
       },
       autoMenuOpen: this.autoMenuOpen,
+      canDouble: this.canDouble,
       canLowerBet: idle && this.game.canChangeBet(-1),
       canRaiseBet: idle && this.game.canChangeBet(1),
     });

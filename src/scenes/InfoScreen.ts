@@ -167,6 +167,7 @@ export class InfoScreen extends Container {
         '• Si aciertas varias líneas, los premios se suman.',
         `• Cada tirada con premio da una estrella. Con ${STARS_PER_BONUS} estrellas consigues un bono para el minijuego.`,
         `• El bote crece un ${formatPercent(JACKPOT_PER_MILLE / 1000)} de cada apuesta y puede tocar en cualquier tirada pagada: con apuesta 10, una de cada ${formatCredits(JACKPOT_ODDS / 10)}.`,
+        '• Puedes doblar un premio de línea o perderlo: aciertas una de cada dos veces.',
         `• De media, y a muy largo plazo, devuelve el ${formatPercent(rtp)} de lo apostado, con todo incluido. En una partida puede pasar cualquier cosa.`,
         '• Los créditos son ficticios: no se juega con dinero real.',
       ].join('\n'),
