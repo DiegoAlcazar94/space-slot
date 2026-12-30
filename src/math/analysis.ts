@@ -17,10 +17,11 @@ export interface ExactStats {
   combinations: number;
   /** Retorno al jugador: parte de lo apostado que se devuelve a la larga, en total. */
   rtp: number;
-  /** Las partes del retorno: líneas de las tiradas pagadas, tiradas gratis y bonos. */
+  /** Las partes del retorno: líneas de las tiradas pagadas, tiradas gratis, bonos y bote. */
   linesRtp: number;
   freeSpinsRtp: number;
   bonusRtp: number;
+  jackpotRtp: number;
   /** Probabilidad de que una tirada tenga algún premio. */
   hitRate: number;
   /** Probabilidad de que una tirada dé tiradas gratis. */
@@ -106,12 +107,17 @@ export function analyze(model: MathModel): ExactStats {
     ? ((hitRate * (1 + freePerSpin)) / model.bonus.starsPerBonus) *
       averageBonus(model.bonus, totalBet)
     : 0;
+  // Todo lo que entra en el bote acaba saliendo; lo demás es el valor con el que empieza.
+  const jackpotRtp = model.jackpot
+    ? model.jackpot.seed / model.jackpot.odds + model.jackpot.contribution
+    : 0;
   return {
     combinations,
-    rtp: linesRtp + freeSpinsRtp + bonusRtp,
+    rtp: linesRtp + freeSpinsRtp + bonusRtp + jackpotRtp,
     linesRtp,
     freeSpinsRtp,
     bonusRtp,
+    jackpotRtp,
     hitRate,
     freeSpinsChance,
     stdDev: Math.sqrt(sumOfSquares / combinations - linesRtp ** 2),

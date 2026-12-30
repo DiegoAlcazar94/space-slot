@@ -16,6 +16,17 @@ export function formatCredits(amount: number): string {
   return numberFormat.format(amount);
 }
 
+const jackpotFormat = new Intl.NumberFormat('es-ES', {
+  useGrouping: true,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** Con decimales: así se ve crecer el bote en cada tirada. */
+export function formatJackpot(amount: number): string {
+  return jackpotFormat.format(amount);
+}
+
 export function formatSpins(spins: number): string {
   return Number.isFinite(spins) ? String(spins) : '∞';
 }

@@ -1,6 +1,7 @@
 import { VISIBLE_ROWS } from '../config/layout';
 import { BonusGame } from '../logic/BonusGame';
 import { hasPortals } from '../logic/freeSpins';
+import { Jackpot } from '../logic/Jackpot';
 import type { Rng } from '../logic/rng';
 import { drawOutcome } from '../logic/spinOutcome';
 import { findWins } from '../logic/wins';
@@ -21,7 +22,7 @@ export function playOnce(model: MathModel, rng: Rng): SpinResult {
 }
 
 export interface PlayerSpin {
-  /** Todo lo ganado, en apuestas totales: líneas, tiradas gratis y bonos. */
+  /** Todo lo ganado, en apuestas totales: líneas, tiradas gratis, bonos y bote. */
   win: number;
   /** La tirada pagada tenía premio de línea. */
   hit: boolean;
@@ -33,6 +34,8 @@ export interface PlayerSpin {
  */
 export function createPlayer(model: MathModel, rng: Rng): () => PlayerSpin {
   let stars = 0;
+  const jackpot = new Jackpot();
+  const totalBet = model.paylines.length;
 
   const collectStar = (): number => {
     if (!model.bonus || ++stars < model.bonus.starsPerBonus) return 0;
@@ -40,7 +43,7 @@ export function createPlayer(model: MathModel, rng: Rng): () => PlayerSpin {
     const game = new BonusGame(rng, 1);
     // Da igual a qué platillos dispare: los premios están barajados.
     for (let target = 0; !game.isOver; target++) game.shoot(target);
-    return game.total / model.paylines.length;
+    return game.total / totalBet;
   };
 
   return () => {
@@ -56,6 +59,7 @@ export function createPlayer(model: MathModel, rng: Rng): () => PlayerSpin {
         if (free.portals) left += count;
       }
     }
+    if (model.jackpot) win += jackpot.play(rng, totalBet) / totalBet;
     return { win, hit: paid.win > 0 };
   };
 }

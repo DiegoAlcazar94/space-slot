@@ -37,19 +37,16 @@ export class WinCelebration extends Container {
   }
 
   start(level: WinLevel): void {
-    const { burstCoins, rainPerSecond } = CELEBRATIONS[level];
-    if (!this.reducedMotion.matches) {
-      this.coins.burst(burstCoins, this.banner.x, this.banner.y);
-      this.coins.rain(rainPerSecond);
-    }
+    this.throwCoins(level);
     if (level === 'normal') return;
     this.banner.open(TITLES[level]);
     // Con el cartel abierto, un toque en cualquier sitio lo adelanta y no llega a los botones.
     this.veil.eventMode = 'static';
   }
 
-  /** Cartel sin lluvia de monedas, para avisos que no son el premio de una tirada. */
-  announce(title: string, amount: number): void {
+  /** Cartel para avisos que no son el premio de una línea, como las tiradas gratis o el bote. */
+  announce(title: string, amount: number, withCoins: boolean): void {
+    if (withCoins) this.throwCoins('jackpot');
     this.banner.open(title);
     this.banner.setAmount(amount);
     this.veil.eventMode = 'static';
@@ -57,6 +54,13 @@ export class WinCelebration extends Container {
 
   setAmount(credits: number): void {
     if (this.banner.visible) this.banner.setAmount(credits);
+  }
+
+  private throwCoins(level: WinLevel): void {
+    if (this.reducedMotion.matches) return;
+    const { burstCoins, rainPerSecond } = CELEBRATIONS[level];
+    this.coins.burst(burstCoins, this.banner.x, this.banner.y);
+    this.coins.rain(rainPerSecond);
   }
 
   stopRain(): void {

@@ -7,13 +7,17 @@ import { REEL_STRIPS } from '../config/reelStrips';
 import { BonusGame } from './BonusGame';
 import { BonusMeter } from './bonusMeter';
 import { FreeSpinsRound, hasPortals, type FreeSpinsSummary } from './freeSpins';
+import { Jackpot } from './Jackpot';
 import type { Rng } from './rng';
 import { drawOutcome, type SpinOutcome } from './spinOutcome';
 import { findWins, type LineWin } from './wins';
 
 export interface Round extends SpinOutcome {
   wins: LineWin[];
+  /** Todo lo ganado en la tirada: líneas y bote. */
   totalWin: number;
+  /** Lo que ha dado el bote, o 0 si no ha tocado. */
+  jackpot: number;
   /** Saldo tras descontar la apuesta: el que se enseña mientras giran las ruedas. */
   balanceAfterBet: number;
   /** La tirada ha completado las estrellas de un bono. */
@@ -33,6 +37,7 @@ export class SlotGame {
 
   private readonly meter = new BonusMeter();
   private readonly freeRound = new FreeSpinsRound();
+  private readonly pot = new Jackpot();
   private bonus: BonusGame | null = null;
 
   constructor(private readonly rng: Rng) {}
@@ -53,6 +58,11 @@ export class SlotGame {
   /** Tiradas gratis pendientes. Mientras haya, la apuesta no se puede cambiar. */
   get freeSpins(): number {
     return this.freeRound.remaining;
+  }
+
+  /** Valor actual del bote, con decimales. */
+  get jackpot(): number {
+    return this.pot.amount;
   }
 
   get balance(): number {
@@ -96,11 +106,13 @@ export class SlotGame {
 
     const outcome = drawOutcome(this.rng, REEL_STRIPS, VISIBLE_ROWS);
     const wins = findWins(outcome.grid, PAYLINES, PAYTABLE, this.lineBet * (free ? FREE_SPIN_MULTIPLIER : 1));
-    const totalWin = wins.reduce((sum, win) => sum + win.amount, 0);
+    // El bote se alimenta de apuestas: las tiradas gratis ni lo engordan ni lo sortean.
+    const jackpot = free ? 0 : this.pot.play(this.rng, this.totalBet);
+    const totalWin = wins.reduce((sum, win) => sum + win.amount, jackpot);
     const balanceAfterBet = this.credits - (free ? 0 : this.totalBet);
 
     this.credits = balanceAfterBet + totalWin;
-    const bonusEarned = totalWin > 0 && this.meter.addStar(this.lineBet);
+    const bonusEarned = wins.length > 0 && this.meter.addStar(this.lineBet);
     const freeSpinsWon = hasPortals(outcome.grid) ? FREE_SPINS : 0;
     if (freeSpinsWon > 0) this.freeRound.award();
     const freeSummary = free ? this.freeRound.settle(totalWin) : undefined;
@@ -108,6 +120,7 @@ export class SlotGame {
       ...outcome,
       wins,
       totalWin,
+      jackpot,
       balanceAfterBet,
       bonusEarned,
       free,

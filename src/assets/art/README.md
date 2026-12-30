@@ -12,8 +12,8 @@ Sirven PNG, WebP y JPG, pero solo PNG y WebP admiten transparencia.
 | `martian.png` | Marciano (x500) | Transparente |
 | `saucer.png` | Platillo volante (x100) | Transparente |
 | `ray-gun.png` | Pistola láser (x40) | Transparente |
-| `helmet.png` | Casco (x15) | Transparente |
-| `rocket.png` | Cohete (x9) | Transparente |
+| `helmet.png` | Casco (x12) | Transparente |
+| `rocket.png` | Cohete (x8) | Transparente |
 | `planet.png` | Planeta (x6) | Transparente |
 | `wild.png` | Átomo, el comodín | Transparente |
 | `portal.png` | Portal, da las tiradas gratis | Transparente |

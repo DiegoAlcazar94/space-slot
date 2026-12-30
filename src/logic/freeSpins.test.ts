@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STARTING_BALANCE } from '../config/credits';
 import { FREE_SPIN_MULTIPLIER, FREE_SPINS } from '../config/freeSpins';
+import { JACKPOT_ODDS } from '../config/jackpot';
 import { PAYTABLE } from '../config/paytable';
 import { REEL_STRIPS } from '../config/reelStrips';
 import type { SymbolId } from '../config/symbols';
@@ -13,7 +14,7 @@ const stopsFor = (symbol: SymbolId): number[] => REEL_STRIPS.map((strip) => stri
 /** RNG que deja las ruedas en las paradas indicadas, tirada a tirada. Al acabar, no hay premio. */
 function scriptedRng(...spins: number[][]): Rng {
   const stops = spins.flat();
-  return { nextInt: (max) => (stops.shift() ?? 0) % max };
+  return { nextInt: (max) => (max === JACKPOT_ODDS ? 0 : (stops.shift() ?? 0) % max) };
 }
 
 describe('portales', () => {
@@ -57,6 +58,7 @@ describe('ronda de tiradas gratis', () => {
     const free = game.spin();
     expect(free.free).toBe(true);
     expect(free.balanceAfterBet).toBe(before);
+    expect(free.jackpot).toBe(0);
     expect(free.wins).toContainEqual({
       line: 1,
       symbol: 'saucer',

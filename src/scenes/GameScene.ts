@@ -4,16 +4,21 @@ import type { SoundPlayer } from '../audio/SoundPlayer';
 import type { SoundName } from '../audio/sounds';
 import { ANNOUNCEMENT_MS } from '../config/celebration';
 import { FREE_SPIN_MULTIPLIER, FREE_SPIN_PAUSE_MS } from '../config/freeSpins';
+import { JACKPOT_BANNER_MS } from '../config/jackpot';
 import { AutoSpin } from '../logic/autoSpin';
 import type { Round, SlotGame } from '../logic/SlotGame';
 import { WinCounter } from '../logic/winCounter';
+import { DESIGN_WIDTH } from '../config/layout';
 import { Hud } from '../ui/Hud';
+import { JackpotDisplay } from '../ui/JackpotDisplay';
 import { formatCredits, formatSpins } from '../ui/textStyle';
 import type { ScreenLayout } from './screenLayout';
 import { SlotMachine } from './SlotMachine';
 import { WinCelebration } from './WinCelebration';
 
 const HUD_Y = 690;
+/** Sobre el borde superior del marco. */
+const JACKPOT_Y = 144;
 
 interface Status {
   message: string;
@@ -27,7 +32,7 @@ interface Announcement {
   title: string;
   amount: number;
   message: string;
-  sound: SoundName;
+  sound: SoundName | 'jackpot';
 }
 
 /** Une las reglas del juego con lo que se ve: máquina, saldo y botones. */
@@ -51,6 +56,9 @@ export class GameScene extends Container {
   private freeShown = 0;
   private freePause = 0;
   private playingFree = false;
+  /** Bote ganado que aún no se ha anunciado: no se suma todavía al saldo que se enseña. */
+  private hiddenJackpot = 0;
+  private readonly jackpotDisplay = new JackpotDisplay();
   private readonly auto = new AutoSpin();
   private autoMenuOpen = false;
   private status: Status = { message: '' };
@@ -64,7 +72,9 @@ export class GameScene extends Container {
     this.machine = new SlotMachine(art);
     this.celebration = new WinCelebration(art, () => this.act());
     this.hud.y = HUD_Y;
-    this.addChild(this.machine, this.hud);
+    this.jackpotDisplay.position.set(DESIGN_WIDTH / 2, JACKPOT_Y);
+    this.jackpotDisplay.show(game.jackpot);
+    this.addChild(this.machine, this.jackpotDisplay, this.hud);
     this.refreshHud({ message: '¡Buena suerte!' });
   }
 
@@ -133,6 +143,9 @@ export class GameScene extends Container {
     const round = this.game.spin();
     this.bonusEarned = round.bonusEarned;
     this.spinning = true;
+    this.hiddenJackpot = round.jackpot;
+    // Si ha tocado, el rótulo no baja hasta que se anuncie.
+    if (round.jackpot === 0) this.jackpotDisplay.show(this.game.jackpot);
     this.playingFree = round.free;
     if (round.free) this.freeShown--;
     this.refreshHud({
@@ -149,8 +162,10 @@ export class GameScene extends Container {
     this.announce(round);
 
     this.machine.showWins(round.wins, round.freeSpinsWon > 0 ? portalRows(round) : []);
-    if (round.totalWin > 0) {
-      this.counter = new WinCounter(round.totalWin, totalBet);
+    const linesWin = round.totalWin - round.jackpot;
+    if (round.jackpot > 0) this.auto.stop();
+    if (linesWin > 0) {
+      this.counter = new WinCounter(linesWin, totalBet);
       // Un premio grande merece la atención del jugador: la tanda termina aquí.
       if (this.counter.level !== 'normal') this.auto.stop();
       this.celebration.start(this.counter.level);
@@ -162,7 +177,15 @@ export class GameScene extends Container {
   }
 
   /** Apunta los carteles de la tirada. Salen uno a uno, después del contador del premio. */
-  private announce({ freeSpinsWon, freeSummary, free }: Round): void {
+  private announce({ jackpot, freeSpinsWon, freeSummary, free }: Round): void {
+    if (jackpot > 0) {
+      this.announcements.push({
+        title: '¡TE LLEVAS EL BOTE!',
+        amount: jackpot,
+        message: `¡Bote! +${formatCredits(jackpot)}`,
+        sound: 'jackpot',
+      });
+    }
     if (freeSpinsWon > 0) {
       this.announcements.push({
         title: free ? '¡MÁS TIRADAS GRATIS!' : '¡TIRADAS GRATIS!',
@@ -182,15 +205,23 @@ export class GameScene extends Container {
   }
 
   private openAnnouncement({ title, amount, message, sound }: Announcement): void {
-    this.announcementLeft = ANNOUNCEMENT_MS;
-    this.celebration.announce(title, amount);
-    this.sound.play(sound);
+    const isJackpot = sound === 'jackpot';
+    this.announcementLeft = isJackpot ? JACKPOT_BANNER_MS : ANNOUNCEMENT_MS;
+    this.celebration.announce(title, amount, isJackpot);
+    if (isJackpot) {
+      this.hiddenJackpot = 0;
+      this.jackpotDisplay.show(this.game.jackpot);
+      this.sound.startWin('jackpot');
+    } else {
+      this.sound.play(sound);
+    }
     this.refreshHud({ message, highlight: true });
   }
 
   private closeAnnouncement(): void {
     this.announcementLeft = null;
     this.celebration.stop();
+    this.sound.stopWin();
     this.refreshHud(this.status);
   }
 
@@ -269,7 +300,7 @@ export class GameScene extends Container {
     this.celebration.setAmount(shown);
     this.refreshHud({
       message: `¡Premio! +${formatCredits(shown)}${this.bonusEarned ? ' · ¡Nuevo bono!' : ''}`,
-      balance: this.game.balance - total + shown,
+      balance: this.game.balance - this.hiddenJackpot - total + shown,
       highlight: true,
     });
   }
@@ -283,7 +314,7 @@ export class GameScene extends Container {
 
   private refreshHud(status: Status): void {
     this.status = status;
-    const { message, balance = this.game.balance, highlight = false } = status;
+    const { message, balance = this.game.balance - this.hiddenJackpot, highlight = false } = status;
     const { isBroke, canSpin, totalBet } = this.game;
     const auto = this.auto.isActive;
     const free = this.freeShown > 0 || (this.spinning && this.playingFree);

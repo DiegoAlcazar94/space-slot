@@ -2,6 +2,7 @@ import { Container, Graphics, Text } from 'pixi.js';
 import type { Art } from '../art/loadArt';
 import { STARS_PER_BONUS } from '../config/bonus';
 import { FREE_SPIN_MULTIPLIER, FREE_SPINS } from '../config/freeSpins';
+import { JACKPOT_ODDS, JACKPOT_PER_MILLE } from '../config/jackpot';
 import { VISIBLE_ROWS } from '../config/layout';
 import { PAYLINES } from '../config/paylines';
 import { PAYTABLE } from '../config/paytable';
@@ -21,7 +22,7 @@ import { LINE_COLORS } from './WinLines';
 const BLOCK_WIDTH = 660;
 const PADDING = 36;
 const PRIZES_HEIGHT = 636;
-const RULES_HEIGHT = 532;
+const RULES_HEIGHT = 636;
 const CELL_HEIGHT = 136;
 const SCREEN_MARGIN = 0.97;
 /** Símbolos sin premio propio, con lo que hacen. */
@@ -165,10 +166,11 @@ export class InfoScreen extends Container {
         `• Las ${PAYLINES.length} líneas juegan en cada tirada.`,
         '• Si aciertas varias líneas, los premios se suman.',
         `• Cada tirada con premio da una estrella. Con ${STARS_PER_BONUS} estrellas consigues un bono para el minijuego.`,
+        `• El bote crece un ${formatPercent(JACKPOT_PER_MILLE / 1000)} de cada apuesta y puede tocar en cualquier tirada pagada: con apuesta 10, una de cada ${formatCredits(JACKPOT_ODDS / 10)}.`,
         `• De media, y a muy largo plazo, devuelve el ${formatPercent(rtp)} de lo apostado, con todo incluido. En una partida puede pasar cualquier cosa.`,
         '• Los créditos son ficticios: no se juega con dinero real.',
       ].join('\n'),
-      style: { ...boldText(25, 0xe6e9ff), wordWrap: true, wordWrapWidth: BLOCK_WIDTH, lineHeight: 35 },
+      style: { ...boldText(23, 0xe6e9ff), wordWrap: true, wordWrapWidth: BLOCK_WIDTH, lineHeight: 31 },
     });
     text.y = 250;
     this.rules.addChild(rulesHeading, text);

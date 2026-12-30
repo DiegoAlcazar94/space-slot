@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { BONUS_SHOTS, STARS_PER_BONUS } from '../config/bonus';
 import { LINE_BETS, STARTING_BALANCE } from '../config/credits';
+import { JACKPOT_ODDS, JACKPOT_SEED } from '../config/jackpot';
 import { PAYTABLE } from '../config/paytable';
 import { REEL_STRIPS } from '../config/reelStrips';
 import type { SymbolId } from '../config/symbols';
 import { createSeededRng, type Rng } from './rng';
 import { SlotGame } from './SlotGame';
 
-/** RNG que siempre deja las ruedas en las mismas paradas. */
+/** RNG que siempre deja las ruedas en las mismas paradas y nunca da el bote. */
 function fixedRng(stops: readonly number[]): Rng {
   let calls = 0;
-  return { nextInt: (max) => stops[calls++ % stops.length]! % max };
+  return { nextInt: (max) => (max === JACKPOT_ODDS ? 0 : stops[calls++ % stops.length]! % max) };
 }
 
 const stopsWithTopRow = (...symbols: SymbolId[]) =>
@@ -85,6 +86,17 @@ describe('SlotGame', () => {
     expect(bonus.total).toBeGreaterThan(0);
     expect(game.balance).toBe(before + bonus.total);
     expect(() => game.shootBonus(5)).toThrow('platillo');
+  });
+
+  it('el bote se paga aunque no haya línea, y no da estrella', () => {
+    const lucky: Rng = { nextInt: (max) => (max === JACKPOT_ODDS ? max - 1 : 0) };
+    const game = new SlotGame(lucky);
+    const round = game.spin();
+    expect(round.wins).toEqual([]);
+    expect(round.jackpot).toBe(JACKPOT_SEED);
+    expect(round.totalWin).toBe(JACKPOT_SEED);
+    expect(game.balance).toBe(990 + JACKPOT_SEED);
+    expect(game.stars).toBe(0);
   });
 
   it('una tirada sin premio no da estrella', () => {

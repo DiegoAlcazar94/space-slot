@@ -23,9 +23,9 @@ describe('analyze', () => {
   });
 
   it('el RTP es la suma de sus partes', () => {
-    const { rtp, linesRtp, freeSpinsRtp, bonusRtp, symbols } = analyze(GAME_MODEL);
+    const { rtp, linesRtp, freeSpinsRtp, bonusRtp, jackpotRtp, symbols } = analyze(GAME_MODEL);
     expect(symbols.reduce((sum, symbol) => sum + symbol.rtp, 0)).toBeCloseTo(linesRtp, 12);
-    expect(linesRtp + freeSpinsRtp + bonusRtp).toBeCloseTo(rtp, 12);
+    expect(linesRtp + freeSpinsRtp + bonusRtp + jackpotRtp).toBeCloseTo(rtp, 12);
   });
 });
 
@@ -33,9 +33,10 @@ describe('matemáticas del juego', () => {
   const exact = analyze(GAME_MODEL);
 
   // Si falla tras cambiar tiras, líneas o pagos, el juego ya no devuelve lo que dice la guía.
-  it('devuelve el 95,54 % y da premio 23 de cada 100 tiradas', () => {
-    expect(exact.rtp).toBeCloseTo(0.9554, 4);
-    expect(exact.freeSpinsRtp).toBeCloseTo(0.1493, 4);
+  it('devuelve el 95,50 % y da premio 23 de cada 100 tiradas', () => {
+    expect(exact.rtp).toBeCloseTo(0.955, 4);
+    expect(exact.freeSpinsRtp).toBeCloseTo(0.1423, 4);
+    expect(exact.jackpotRtp).toBeCloseTo(0.04, 12);
     expect(exact.bonusRtp).toBeCloseTo(0.0847, 4);
     expect(exact.freeSpinsChance).toBeCloseTo(1 / 64, 12);
     expect(exact.hitRate).toBeCloseTo(0.2304, 4);
