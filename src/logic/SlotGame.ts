@@ -7,6 +7,7 @@ import { REEL_STRIPS } from '../config/reelStrips';
 import { BonusGame } from './BonusGame';
 import { BonusMeter } from './bonusMeter';
 import { DoubleGame, type Card } from './DoubleGame';
+import { EscapeGame } from './EscapeGame';
 import { FreeSpinsRound, hasPortals, type FreeSpinsSummary } from './freeSpins';
 import { Jackpot } from './Jackpot';
 import type { Rng } from './rng';
@@ -42,6 +43,7 @@ export class SlotGame {
   private doubleStake = 0;
   private double: DoubleGame | null = null;
   private bonus: BonusGame | null = null;
+  private escape: EscapeGame | null = null;
 
   constructor(private readonly rng: Rng) {}
 
@@ -159,12 +161,40 @@ export class SlotGame {
     return won;
   }
 
-  /** Gasta un bono y empieza el minijuego. */
+  /** Gasta un bono en la caza de platillos. */
   startBonus(): BonusGame {
-    if (this.bonus && !this.bonus.isOver) throw new Error('Ya hay un bono en juego');
-    this.doubleStake = 0;
-    this.bonus = new BonusGame(this.rng, this.meter.take());
+    this.bonus = new BonusGame(this.rng, this.takeBonus());
     return this.bonus;
+  }
+
+  /** Gasta un bono en la fuga de la nave. */
+  startEscape(): EscapeGame {
+    this.escape = new EscapeGame(this.rng, this.takeBonus());
+    return this.escape;
+  }
+
+  /** Abre una escotilla de la fuga. Si con eso termina, paga lo que toque. */
+  openDoor(door: number): { martian: number; safe: boolean } {
+    if (!this.escape) throw new Error('No hay ninguna fuga en juego');
+    const result = this.escape.open(door);
+    if (this.escape.isOver) this.credits += this.escape.total;
+    return result;
+  }
+
+  /** Sale de la nave con el premio del último piso superado. */
+  leaveEscape(): void {
+    if (!this.escape) throw new Error('No hay ninguna fuga en juego');
+    this.escape.leave();
+    this.credits += this.escape.total;
+  }
+
+  /** Los dos minijuegos gastan los mismos bonos, y solo puede haber uno en marcha. */
+  private takeBonus(): number {
+    if ((this.bonus && !this.bonus.isOver) || (this.escape && !this.escape.isOver)) {
+      throw new Error('Ya hay un bono en juego');
+    }
+    this.doubleStake = 0;
+    return this.meter.take();
   }
 
   /** Dispara en el bono en juego y paga al momento lo que esconda el platillo. */

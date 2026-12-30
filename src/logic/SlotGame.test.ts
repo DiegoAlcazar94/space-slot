@@ -88,6 +88,26 @@ describe('SlotGame', () => {
     expect(() => game.shootBonus(5)).toThrow('platillo');
   });
 
+  it('la fuga de la nave gasta un bono y se cobra una sola vez, al terminar', () => {
+    const game = new SlotGame(fixedRng(stopsWithTopRow('planet', 'planet', 'planet')));
+    for (let i = 0; i < STARS_PER_BONUS; i++) game.spin();
+    const before = game.balance;
+    const escape = game.startEscape();
+    expect(game.bonuses).toBe(0);
+    expect(() => game.startBonus()).toThrow('en juego');
+
+    // Prueba escotillas hasta pasar un piso o encontrar al marciano.
+    const { safe } = game.openDoor(1);
+    if (safe) {
+      expect(game.balance).toBe(before);
+      game.leaveEscape();
+    }
+    expect(escape.total).toBeGreaterThan(0);
+    expect(game.balance).toBe(before + escape.total);
+    expect(() => game.leaveEscape()).toThrow('salir');
+    expect(game.balance).toBe(before + escape.total);
+  });
+
   it('el bote se paga aunque no haya línea, y no da estrella', () => {
     const lucky: Rng = { nextInt: (max) => (max === JACKPOT_ODDS ? max - 1 : 0) };
     const game = new SlotGame(lucky);
