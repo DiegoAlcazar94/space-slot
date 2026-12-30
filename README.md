@@ -91,18 +91,25 @@ y el premio multiplica la apuesta de esa línea.
 | Marciano | 1 de 24 | x500 |
 | Platillo volante | 2 de 24 | x100 |
 | Pistola láser | 3 de 24 | x40 |
-| Casco | 5 de 24 | x15 |
-| Cohete | 6 de 24 | x8 |
+| Casco | 4 de 24 | x15 |
+| Cohete | 5 de 24 | x9 |
 | Planeta | 7 de 24 (5 en la central) | x6 |
 | Átomo | 2 de 24, solo en la central | Comodín |
+| Portal | 2 de 24 | Tiradas gratis |
 
 El **átomo** es el comodín: vale por cualquier símbolo para completar una línea.
 
 Los créditos son ficticios: se empieza con 1.000 y se recargan gratis al agotarse.
 
+## Tiradas gratis
+
+Un **portal** en cada rueda, en cualquier fila, da 6 tiradas gratis: de media, una vez cada 64
+tiradas. Salen solas, con la misma apuesta, y sus premios se multiplican por 2. Si salen otros 3
+portales durante la ronda, se suman 6 más. Los valores están en `src/config/freeSpins.ts`.
+
 ## Bonos
 
-Cada tirada con premio da una estrella, y 10 estrellas dan un bono: de media, uno cada 34 tiradas.
+Cada tirada con premio da una estrella, y 10 estrellas dan un bono: de media, uno cada 39 tiradas.
 Con él se juega a **Caza de platillos**: hay 9 platillos, se dispara a 3 y se cobra lo que escondan
 (también con las teclas del 1 al 9).
 
@@ -118,10 +125,10 @@ Los valores están en `src/config/bonus.ts`.
 
 | | |
 | --- | --- |
-| Retorno al jugador (RTP) | 95,66 %: 85,99 % en líneas y 9,67 % en bonos |
-| Tiradas con premio | 29,0 % (1 de cada 3,4) |
-| Volatilidad de las líneas (desviación típica) | 3,87 apuestas |
-| Premio máximo de una tirada | 101,6 veces la apuesta total (1 de cada 4.608 tiradas) |
+| Retorno al jugador (RTP) | 95,54 %: 72,14 % en líneas, 14,93 % en tiradas gratis y 8,47 % en bonos |
+| Tiradas con premio | 23,0 % (1 de cada 4,3) |
+| Volatilidad de las líneas (desviación típica) | 3,83 apuestas |
+| Premio máximo de una tirada | 100 veces la apuesta total (1 de cada 922 tiradas); 200 en una gratis |
 
 El cálculo es exacto: recorre las 13.824 combinaciones de paradas. La simulación juega
 millones de tiradas con la misma lógica que el juego y sirve para confirmarlo:
@@ -132,7 +139,7 @@ npm run simulate -- 20000000 7    # número de tiradas y semilla
 ```
 
 El RTP es una media a muy largo plazo. En una partida de 200 tiradas con saldo para 100,
-unas 32 de cada 100 personas terminan ganando y el resto, perdiendo o igual.
+unas 34 de cada 100 personas terminan ganando y el resto, perdiendo o igual.
 
 ## Hoja de ruta
 

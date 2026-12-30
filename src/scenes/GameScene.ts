@@ -1,8 +1,11 @@
 import { Container } from 'pixi.js';
 import type { Art } from '../art/loadArt';
 import type { SoundPlayer } from '../audio/SoundPlayer';
+import type { SoundName } from '../audio/sounds';
+import { ANNOUNCEMENT_MS } from '../config/celebration';
+import { FREE_SPIN_MULTIPLIER, FREE_SPIN_PAUSE_MS } from '../config/freeSpins';
 import { AutoSpin } from '../logic/autoSpin';
-import type { SlotGame } from '../logic/SlotGame';
+import type { Round, SlotGame } from '../logic/SlotGame';
 import { WinCounter } from '../logic/winCounter';
 import { Hud } from '../ui/Hud';
 import { formatCredits, formatSpins } from '../ui/textStyle';
@@ -19,6 +22,14 @@ interface Status {
   highlight?: boolean;
 }
 
+/** Cartel que se enseña cuando termina el contador del premio. */
+interface Announcement {
+  title: string;
+  amount: number;
+  message: string;
+  sound: SoundName;
+}
+
 /** Une las reglas del juego con lo que se ve: máquina, saldo y botones. */
 export class GameScene extends Container {
   private readonly machine: SlotMachine;
@@ -33,6 +44,13 @@ export class GameScene extends Container {
   private spinning = false;
   private counter: WinCounter | null = null;
   private bonusEarned = false;
+  private readonly announcements: Announcement[] = [];
+  /** Tiempo que le queda al cartel abierto. */
+  private announcementLeft: number | null = null;
+  /** Tiradas gratis que se enseñan: no se adelanta el premio mientras giran las ruedas. */
+  private freeShown = 0;
+  private freePause = 0;
+  private playingFree = false;
   private readonly auto = new AutoSpin();
   private autoMenuOpen = false;
   private status: Status = { message: '' };
@@ -60,10 +78,17 @@ export class GameScene extends Container {
     return this.spinning;
   }
 
-  /** Quieto: sin giro, tanda automática ni cartel de gran premio. */
+  /** Quieto: sin giro, tiradas pendientes ni carteles. */
   get isIdle(): boolean {
     const showingBanner = this.counter !== null && this.counter.level !== 'normal';
-    return !this.spinning && !this.auto.isActive && !showingBanner;
+    return !this.spinning && !this.auto.isActive && !showingBanner && !this.hasPending;
+  }
+
+  /** Faltan carteles o tiradas gratis por enseñar. */
+  private get hasPending(): boolean {
+    return (
+      this.announcementLeft !== null || this.announcements.length > 0 || this.game.freeSpins > 0
+    );
   }
 
   /**
@@ -81,7 +106,13 @@ export class GameScene extends Container {
       this.counter.skip();
       return;
     }
+    if (this.announcementLeft !== null) {
+      this.closeAnnouncement();
+      return;
+    }
     this.finishCelebration();
+    // Los carteles pendientes salen antes de la siguiente tirada.
+    if (this.announcements.length > 0) return;
 
     if (this.game.isBroke) {
       this.game.refill();
@@ -102,14 +133,22 @@ export class GameScene extends Container {
     const round = this.game.spin();
     this.bonusEarned = round.bonusEarned;
     this.spinning = true;
-    this.refreshHud({ message: 'Girando…', balance: round.balanceAfterBet });
+    this.playingFree = round.free;
+    if (round.free) this.freeShown--;
+    this.refreshHud({
+      message: round.free ? `Tirada gratis: premios ×${FREE_SPIN_MULTIPLIER}` : 'Girando…',
+      balance: round.balanceAfterBet,
+    });
     void this.sound.startSpin();
     // Cada rueda suena un poco más aguda que la anterior.
     await this.machine.spinTo(round.stops, (reel) => this.sound.play('reelStop', 1 + reel * 0.15));
     this.sound.stopSpin();
     this.spinning = false;
+    this.freeShown = this.game.freeSpins;
+    this.freePause = FREE_SPIN_PAUSE_MS;
+    this.announce(round);
 
-    this.machine.showWins(round.wins);
+    this.machine.showWins(round.wins, round.freeSpinsWon > 0 ? portalRows(round) : []);
     if (round.totalWin > 0) {
       this.counter = new WinCounter(round.totalWin, totalBet);
       // Un premio grande merece la atención del jugador: la tanda termina aquí.
@@ -120,6 +159,39 @@ export class GameScene extends Container {
     } else {
       this.refreshHud({ message: 'Sin premio esta vez' });
     }
+  }
+
+  /** Apunta los carteles de la tirada. Salen uno a uno, después del contador del premio. */
+  private announce({ freeSpinsWon, freeSummary, free }: Round): void {
+    if (freeSpinsWon > 0) {
+      this.announcements.push({
+        title: free ? '¡MÁS TIRADAS GRATIS!' : '¡TIRADAS GRATIS!',
+        amount: freeSpinsWon,
+        message: `3 portales: ${freeSpinsWon} tiradas gratis con premios ×${FREE_SPIN_MULTIPLIER}`,
+        sound: 'freeSpins',
+      });
+    }
+    if (freeSummary) {
+      this.announcements.push({
+        title: `${freeSummary.spins} TIRADAS GRATIS`,
+        amount: freeSummary.won,
+        message: `Has ganado ${formatCredits(freeSummary.won)} en las tiradas gratis`,
+        sound: 'bonusEnd',
+      });
+    }
+  }
+
+  private openAnnouncement({ title, amount, message, sound }: Announcement): void {
+    this.announcementLeft = ANNOUNCEMENT_MS;
+    this.celebration.announce(title, amount);
+    this.sound.play(sound);
+    this.refreshHud({ message, highlight: true });
+  }
+
+  private closeAnnouncement(): void {
+    this.announcementLeft = null;
+    this.celebration.stop();
+    this.refreshHud(this.status);
   }
 
   update(deltaMS: number): void {
@@ -133,7 +205,23 @@ export class GameScene extends Container {
     }
     this.celebration.update(deltaMS);
 
-    if (this.spinning || this.counter || !this.auto.isActive) return;
+    if (this.spinning || this.counter) return;
+    if (this.announcementLeft !== null) {
+      this.announcementLeft -= deltaMS;
+      if (this.announcementLeft <= 0) this.closeAnnouncement();
+      return;
+    }
+    const next = this.announcements.shift();
+    if (next) {
+      this.openAnnouncement(next);
+      return;
+    }
+    if (this.game.freeSpins > 0) {
+      this.freePause -= deltaMS;
+      if (this.freePause <= 0) void this.play();
+      return;
+    }
+    if (!this.auto.isActive) return;
     if (!this.game.canSpin) this.stopAuto();
     else if (this.auto.isDue(deltaMS)) void this.play();
   }
@@ -147,7 +235,7 @@ export class GameScene extends Container {
   private pressAuto(): void {
     if (this.auto.isActive) {
       this.stopAuto();
-    } else if (!this.spinning && this.game.canSpin) {
+    } else if (!this.spinning && !this.hasPending && this.game.canSpin) {
       this.autoMenuOpen = !this.autoMenuOpen;
       this.sound.play('click');
       this.refreshHud(this.status);
@@ -155,7 +243,7 @@ export class GameScene extends Container {
   }
 
   private startAuto(spins: number): void {
-    if (this.spinning || !this.game.canSpin) return;
+    if (this.spinning || this.hasPending || !this.game.canSpin) return;
     this.autoMenuOpen = false;
     this.finishCelebration();
     this.auto.start(spins);
@@ -168,7 +256,7 @@ export class GameScene extends Container {
   }
 
   private changeBet(step: 1 | -1): void {
-    if (this.spinning || this.auto.isActive) return;
+    if (this.spinning || this.auto.isActive || this.hasPending) return;
     this.autoMenuOpen = false;
     this.finishCelebration();
     this.game.changeBet(step);
@@ -198,7 +286,8 @@ export class GameScene extends Container {
     const { message, balance = this.game.balance, highlight = false } = status;
     const { isBroke, canSpin, totalBet } = this.game;
     const auto = this.auto.isActive;
-    const idle = !this.spinning && !auto;
+    const free = this.freeShown > 0 || (this.spinning && this.playingFree);
+    const idle = !this.spinning && !auto && !free;
     const needsLowerBet = idle && !isBroke && !canSpin;
 
     // Un premio se anuncia siempre, aunque con lo que queda no llegue para repetir la apuesta.
@@ -212,8 +301,14 @@ export class GameScene extends Container {
       balance,
       totalBet,
       action: {
-        label: auto ? 'PARAR' : idle && isBroke ? 'RECARGAR' : 'GIRAR',
-        enabled: auto || (idle && (isBroke || canSpin)),
+        label: auto
+          ? 'PARAR'
+          : free
+            ? `GRATIS ${this.freeShown}`
+            : idle && isBroke
+              ? 'RECARGAR'
+              : 'GIRAR',
+        enabled: auto || (free && !this.spinning) || (idle && (isBroke || canSpin)),
       },
       auto: {
         label: auto ? formatSpins(this.auto.remaining) : this.autoMenuOpen ? '×' : 'AUTO',
@@ -224,4 +319,9 @@ export class GameScene extends Container {
       canRaiseBet: idle && this.game.canChangeBet(1),
     });
   }
+}
+
+/** Filas en las que hay un portal, rueda a rueda. */
+function portalRows({ grid }: Round): number[][] {
+  return grid.map((symbols) => symbols.flatMap((id, row) => (id === 'portal' ? [row] : [])));
 }

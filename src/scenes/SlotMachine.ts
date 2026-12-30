@@ -69,12 +69,18 @@ export class SlotMachine extends Container {
     );
   }
 
-  /** Marca las líneas premiadas y atenúa los símbolos que no participan. */
-  showWins(wins: readonly LineWin[]): void {
-    if (wins.length === 0) return;
+  /**
+   * Marca las líneas premiadas y atenúa los símbolos que no participan. `extraRows` son filas
+   * de cada rueda que también destacan sin formar línea, como los portales.
+   */
+  showWins(wins: readonly LineWin[], extraRows: readonly (readonly number[])[] = []): void {
+    if (wins.length === 0 && extraRows.length === 0) return;
     this.winLines.show(wins.map((win) => win.line));
     this.reels.forEach((reel, index) =>
-      reel.highlightRows(wins.map((win) => PAYLINES[win.line]![index]!)),
+      reel.highlightRows([
+        ...wins.map((win) => PAYLINES[win.line]![index]!),
+        ...(extraRows[index] ?? []),
+      ]),
     );
   }
 

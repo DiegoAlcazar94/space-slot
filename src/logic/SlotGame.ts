@@ -1,10 +1,12 @@
 import { DEFAULT_LINE_BET_INDEX, LINE_BETS, STARTING_BALANCE } from '../config/credits';
+import { FREE_SPIN_MULTIPLIER, FREE_SPINS } from '../config/freeSpins';
 import { VISIBLE_ROWS } from '../config/layout';
 import { PAYLINES } from '../config/paylines';
 import { PAYTABLE } from '../config/paytable';
 import { REEL_STRIPS } from '../config/reelStrips';
 import { BonusGame } from './BonusGame';
 import { BonusMeter } from './bonusMeter';
+import { FreeSpinsRound, hasPortals, type FreeSpinsSummary } from './freeSpins';
 import type { Rng } from './rng';
 import { drawOutcome, type SpinOutcome } from './spinOutcome';
 import { findWins, type LineWin } from './wins';
@@ -16,6 +18,12 @@ export interface Round extends SpinOutcome {
   balanceAfterBet: number;
   /** La tirada ha completado las estrellas de un bono. */
   bonusEarned: boolean;
+  /** Era una tirada gratis: no ha costado nada y sus premios ya van multiplicados. */
+  free: boolean;
+  /** Tiradas gratis conseguidas con los portales de esta tirada. */
+  freeSpinsWon: number;
+  /** Solo en la última tirada gratis: el total de la ronda. */
+  freeSummary?: FreeSpinsSummary;
 }
 
 /** Reglas del juego: saldo, apuesta y tiradas. No sabe nada de la pantalla. */
@@ -24,6 +32,7 @@ export class SlotGame {
   private lineBetIndex = DEFAULT_LINE_BET_INDEX;
 
   private readonly meter = new BonusMeter();
+  private readonly freeRound = new FreeSpinsRound();
   private bonus: BonusGame | null = null;
 
   constructor(private readonly rng: Rng) {}
@@ -41,6 +50,11 @@ export class SlotGame {
     return this.meter.nextValue;
   }
 
+  /** Tiradas gratis pendientes. Mientras haya, la apuesta no se puede cambiar. */
+  get freeSpins(): number {
+    return this.freeRound.remaining;
+  }
+
   get balance(): number {
     return this.credits;
   }
@@ -54,34 +68,52 @@ export class SlotGame {
   }
 
   get canSpin(): boolean {
-    return this.credits >= this.totalBet;
+    return this.freeRound.isActive || this.credits >= this.totalBet;
   }
 
   /** No queda saldo ni para la apuesta más pequeña. */
   get isBroke(): boolean {
-    return this.credits < LINE_BETS[0]! * PAYLINES.length;
+    return !this.freeRound.isActive && this.credits < LINE_BETS[0]! * PAYLINES.length;
   }
 
   canChangeBet(step: 1 | -1): boolean {
-    return LINE_BETS[this.lineBetIndex + step] !== undefined;
+    return !this.freeRound.isActive && LINE_BETS[this.lineBetIndex + step] !== undefined;
   }
 
   changeBet(step: 1 | -1): void {
     if (this.canChangeBet(step)) this.lineBetIndex += step;
   }
 
-  /** Juega una tirada completa: descuenta la apuesta, decide el resultado y paga los premios. */
+  /**
+   * Juega una tirada completa: descuenta la apuesta, decide el resultado y paga los premios.
+   * Si hay tiradas gratis pendientes, gasta una en lugar de cobrar la apuesta.
+   */
   spin(): Round {
     if (!this.canSpin) throw new Error('No hay saldo suficiente para esta apuesta');
 
+    const free = this.freeRound.isActive;
+    if (free) this.freeRound.take();
+
     const outcome = drawOutcome(this.rng, REEL_STRIPS, VISIBLE_ROWS);
-    const wins = findWins(outcome.grid, PAYLINES, PAYTABLE, this.lineBet);
+    const wins = findWins(outcome.grid, PAYLINES, PAYTABLE, this.lineBet * (free ? FREE_SPIN_MULTIPLIER : 1));
     const totalWin = wins.reduce((sum, win) => sum + win.amount, 0);
-    const balanceAfterBet = this.credits - this.totalBet;
+    const balanceAfterBet = this.credits - (free ? 0 : this.totalBet);
 
     this.credits = balanceAfterBet + totalWin;
     const bonusEarned = totalWin > 0 && this.meter.addStar(this.lineBet);
-    return { ...outcome, wins, totalWin, balanceAfterBet, bonusEarned };
+    const freeSpinsWon = hasPortals(outcome.grid) ? FREE_SPINS : 0;
+    if (freeSpinsWon > 0) this.freeRound.award();
+    const freeSummary = free ? this.freeRound.settle(totalWin) : undefined;
+    return {
+      ...outcome,
+      wins,
+      totalWin,
+      balanceAfterBet,
+      bonusEarned,
+      free,
+      freeSpinsWon,
+      ...(freeSummary && { freeSummary }),
+    };
   }
 
   /** Gasta un bono y empieza el minijuego. */

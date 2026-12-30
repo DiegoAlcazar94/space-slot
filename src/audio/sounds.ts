@@ -54,6 +54,7 @@ export const SOUNDS = {
     { wave: 'square', from: 1975, start: 0.03, length: 0.05, volume: 0.06 },
   ],
   bonusEarned: melody([G5, C6, E6, G6], 0.07, 0.16, 0.13),
+  freeSpins: [...melody([C5, G5, C6, G5, C6, E6, G6], 0.08, 0.16, 0.14), ...saucerWail(0.35)],
   shot: [{ wave: 'sawtooth', from: 1900, to: 220, start: 0, length: 0.22, volume: 0.16 }],
   saucerPrize: melody([E5, G5, C6], 0.06, 0.12, 0.14, 0.2),
   saucerEmpty: [

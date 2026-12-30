@@ -102,7 +102,7 @@ describe('SlotGame', () => {
         expected = STARTING_BALANCE;
       }
       while (!game.canSpin) game.changeBet(-1);
-      const bet = game.totalBet;
+      const bet = game.freeSpins > 0 ? 0 : game.totalBet;
       expected += game.spin().totalWin - bet;
       if (game.balance !== expected || game.balance < 0) throw new Error(`Descuadre en ${i}`);
       game.changeBet(i % 3 === 0 ? 1 : -1);

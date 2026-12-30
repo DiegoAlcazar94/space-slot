@@ -1,5 +1,8 @@
 export type WinLevel = 'normal' | 'big' | 'jackpot';
 
+/** Cuánto se queda en pantalla un aviso, como el de las tiradas gratis. */
+export const ANNOUNCEMENT_MS = 2200;
+
 interface Celebration {
   /** Premio mínimo para este nivel, en veces la apuesta total. */
   minBets: number;

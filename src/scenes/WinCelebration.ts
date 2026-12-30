@@ -48,6 +48,13 @@ export class WinCelebration extends Container {
     this.veil.eventMode = 'static';
   }
 
+  /** Cartel sin lluvia de monedas, para avisos que no son el premio de una tirada. */
+  announce(title: string, amount: number): void {
+    this.banner.open(title);
+    this.banner.setAmount(amount);
+    this.veil.eventMode = 'static';
+  }
+
   setAmount(credits: number): void {
     if (this.banner.visible) this.banner.setAmount(credits);
   }

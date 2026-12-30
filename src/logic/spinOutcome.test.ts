@@ -19,7 +19,7 @@ describe('tiras', () => {
         SYMBOL_IDS.map((id) => [id, strip.filter((symbol) => symbol === id).length]),
       );
       expect(counts).toEqual({
-        martian: 1, saucer: 2, 'ray-gun': 3, helmet: 5, rocket: 6,
+        martian: 1, saucer: 2, 'ray-gun': 3, helmet: 4, rocket: 5, portal: 2,
         // El comodín solo está en la rueda central, en el sitio de dos planetas.
         ...(reel === 1 ? { planet: 5, wild: 2 } : { planet: 7, wild: 0 }),
       });

@@ -1,5 +1,6 @@
 import { VISIBLE_ROWS } from '../config/layout';
 import { PAYING_SYMBOL_IDS, type PayingSymbolId, type SymbolId } from '../config/symbols';
+import { hasPortals } from '../logic/freeSpins';
 import { visibleSymbols } from '../logic/strip';
 import { findWins } from '../logic/wins';
 import type { BonusModel, MathModel } from './model';
@@ -16,11 +17,14 @@ export interface ExactStats {
   combinations: number;
   /** Retorno al jugador: parte de lo apostado que se devuelve a la larga, en total. */
   rtp: number;
-  /** Las dos partes del retorno: premios de línea y bonos. */
+  /** Las partes del retorno: líneas de las tiradas pagadas, tiradas gratis y bonos. */
   linesRtp: number;
+  freeSpinsRtp: number;
   bonusRtp: number;
   /** Probabilidad de que una tirada tenga algún premio. */
   hitRate: number;
+  /** Probabilidad de que una tirada dé tiradas gratis. */
+  freeSpinsChance: number;
   /** Desviación típica del premio de línea por tirada, en apuestas totales. Mide la volatilidad. */
   stdDev: number;
   /** Premio máximo de una tirada, en apuestas totales, y su probabilidad. */
@@ -38,6 +42,16 @@ export function averageBonus({ board, shots }: BonusModel, totalBet: number): nu
   return (average * shots) / totalBet;
 }
 
+/**
+ * Tiradas gratis que tocan de media por cada tirada pagada. Una gratis puede dar otras, y esas
+ * otras más: la suma de todas esas rondas es una serie que se reduce a esta división.
+ */
+function freeSpinsPerPaidSpin({ freeSpins }: MathModel, chance: number): number {
+  if (!freeSpins) return 0;
+  const direct = chance * freeSpins.count;
+  return direct / (1 - direct);
+}
+
 /** Recorre todas las combinaciones de paradas posibles. El resultado es exacto, no estimado. */
 export function analyze(model: MathModel): ExactStats {
   const windows = model.strips.map((strip) =>
@@ -49,6 +63,7 @@ export function analyze(model: MathModel): ExactStats {
   let sum = 0;
   let sumOfSquares = 0;
   let hits = 0;
+  let triggers = 0;
   let maxWin = 0;
   let maxWinCount = 0;
   const count = new Map<PayingSymbolId, number>();
@@ -72,6 +87,7 @@ export function analyze(model: MathModel): ExactStats {
     sum += win;
     sumOfSquares += win ** 2;
     if (win > 0) hits++;
+    if (hasPortals(grid)) triggers++;
     if (win > maxWin) {
       maxWin = win;
       maxWinCount = 0;
@@ -82,15 +98,22 @@ export function analyze(model: MathModel): ExactStats {
 
   const linesRtp = sum / combinations;
   const hitRate = hits / combinations;
+  const freeSpinsChance = triggers / combinations;
+  const freePerSpin = freeSpinsPerPaidSpin(model, freeSpinsChance);
+  const freeSpinsRtp = freePerSpin * (model.freeSpins?.multiplier ?? 0) * linesRtp;
+  // Las tiradas gratis con premio también dan estrella.
   const bonusRtp = model.bonus
-    ? (hitRate / model.bonus.starsPerBonus) * averageBonus(model.bonus, totalBet)
+    ? ((hitRate * (1 + freePerSpin)) / model.bonus.starsPerBonus) *
+      averageBonus(model.bonus, totalBet)
     : 0;
   return {
     combinations,
-    rtp: linesRtp + bonusRtp,
+    rtp: linesRtp + freeSpinsRtp + bonusRtp,
     linesRtp,
+    freeSpinsRtp,
     bonusRtp,
     hitRate,
+    freeSpinsChance,
     stdDev: Math.sqrt(sumOfSquares / combinations - linesRtp ** 2),
     maxWin,
     maxWinChance: maxWinCount / combinations,

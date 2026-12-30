@@ -1,31 +1,62 @@
 import { VISIBLE_ROWS } from '../config/layout';
 import { BonusGame } from '../logic/BonusGame';
+import { hasPortals } from '../logic/freeSpins';
 import type { Rng } from '../logic/rng';
 import { drawOutcome } from '../logic/spinOutcome';
 import { findWins } from '../logic/wins';
 import type { MathModel } from './model';
 
-/** Juega una tirada con la misma lógica que el juego. Devuelve el premio en apuestas totales. */
-export function playOnce(model: MathModel, rng: Rng): number {
+interface SpinResult {
+  /** Premio de las líneas, en apuestas totales y sin multiplicar. */
+  win: number;
+  portals: boolean;
+}
+
+/** Juega una tirada con la misma lógica que el juego. */
+export function playOnce(model: MathModel, rng: Rng): SpinResult {
   const { grid } = drawOutcome(rng, model.strips, VISIBLE_ROWS);
   let win = 0;
   for (const { amount } of findWins(grid, model.paylines, model.paytable, 1)) win += amount;
-  return win / model.paylines.length;
+  return { win: win / model.paylines.length, portals: hasPortals(grid) };
 }
 
-/** Un jugador que tira y gasta cada bono en cuanto lo consigue. Cada llamada es una tirada. */
-export function createPlayer(model: MathModel, rng: Rng): () => number {
+export interface PlayerSpin {
+  /** Todo lo ganado, en apuestas totales: líneas, tiradas gratis y bonos. */
+  win: number;
+  /** La tirada pagada tenía premio de línea. */
+  hit: boolean;
+}
+
+/**
+ * Un jugador que juega las tiradas gratis y gasta cada bono en cuanto los consigue. Cada
+ * llamada es una tirada pagada, con todo lo que venga detrás.
+ */
+export function createPlayer(model: MathModel, rng: Rng): () => PlayerSpin {
   let stars = 0;
+
+  const collectStar = (): number => {
+    if (!model.bonus || ++stars < model.bonus.starsPerBonus) return 0;
+    stars = 0;
+    const game = new BonusGame(rng, 1);
+    // Da igual a qué platillos dispare: los premios están barajados.
+    for (let target = 0; !game.isOver; target++) game.shoot(target);
+    return game.total / model.paylines.length;
+  };
+
   return () => {
-    let win = playOnce(model, rng);
-    if (win > 0 && model.bonus && ++stars === model.bonus.starsPerBonus) {
-      stars = 0;
-      const game = new BonusGame(rng, 1);
-      // Da igual a qué platillos dispare: los premios están barajados.
-      for (let target = 0; !game.isOver; target++) game.shoot(target);
-      win += game.total / model.paylines.length;
+    const paid = playOnce(model, rng);
+    let win = paid.win + (paid.win > 0 ? collectStar() : 0);
+    if (model.freeSpins) {
+      const { count, multiplier } = model.freeSpins;
+      let left = paid.portals ? count : 0;
+      while (left > 0) {
+        left--;
+        const free = playOnce(model, rng);
+        win += free.win * multiplier + (free.win > 0 ? collectStar() : 0);
+        if (free.portals) left += count;
+      }
     }
-    return win;
+    return { win, hit: paid.win > 0 };
   };
 }
 
@@ -43,11 +74,10 @@ export function simulateSpins(model: MathModel, rng: Rng, spins: number): SpinSi
   let hits = 0;
   const play = createPlayer(model, rng);
   for (let i = 0; i < spins; i++) {
-    const win = play();
-    if (win === 0) continue;
+    const { win, hit } = play();
     sum += win;
     sumOfSquares += win ** 2;
-    hits++;
+    if (hit) hits++;
   }
   const rtp = sum / spins;
   const stdDev = Math.sqrt(sumOfSquares / spins - rtp ** 2);
@@ -76,7 +106,7 @@ export function simulateSessions(
     let played = 0;
     const play = createPlayer(model, rng);
     while (played < spins && balance >= 1) {
-      balance += play() - 1;
+      balance += play().win - 1;
       played++;
     }
     if (played < spins) broke++;

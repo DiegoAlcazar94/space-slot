@@ -65,6 +65,16 @@ const painters: Record<SymbolId, (g: GraphicsContext) => void> = {
     g.circle(0, 0, 17).fill(0xffd45e).stroke({ width: 4, color: 0xe8453c });
     for (const [x, y] of [[-58, 0], [29, -50], [29, 50]] as const) g.circle(x, y, 8).fill(0xe8453c);
   },
+  portal: (g) => {
+    g.ellipse(0, 0, 44, 60).fill(0x5b2bd9);
+    g.ellipse(0, 0, 33, 47).fill(0xb14dff);
+    g.ellipse(0, 0, 21, 32).fill(0xff9ecb);
+    g.ellipse(0, 0, 9, 16).fill(0xffffff);
+    g.ellipse(0, 0, 46, 62).stroke({ width: 7, color: 0x8dffb0 });
+    for (const [x, y] of [[-52, -36], [52, 30], [46, -46], [-48, 44]] as const) {
+      g.star(x, y, 4, 9, 3).fill(0xffd45e);
+    }
+  },
 };
 
 /** Órbita ovalada del átomo, girada `degrees` grados. */

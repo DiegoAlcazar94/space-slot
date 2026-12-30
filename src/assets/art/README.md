@@ -13,9 +13,10 @@ Sirven PNG, WebP y JPG, pero solo PNG y WebP admiten transparencia.
 | `saucer.png` | Platillo volante (x100) | Transparente |
 | `ray-gun.png` | Pistola láser (x40) | Transparente |
 | `helmet.png` | Casco (x15) | Transparente |
-| `rocket.png` | Cohete (x8) | Transparente |
+| `rocket.png` | Cohete (x9) | Transparente |
 | `planet.png` | Planeta (x6) | Transparente |
 | `wild.png` | Átomo, el comodín | Transparente |
+| `portal.png` | Portal, da las tiradas gratis | Transparente |
 | `background-landscape.png` | Fondo horizontal | Opaco |
 | `background-portrait.png` | Fondo vertical, para móvil | Opaco |
 | `frame.png` | Marco de la máquina, con el hueco central vacío | Transparente |

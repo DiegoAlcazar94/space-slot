@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import type { Art } from '../art/loadArt';
 import { STARS_PER_BONUS } from '../config/bonus';
+import { FREE_SPIN_MULTIPLIER, FREE_SPINS } from '../config/freeSpins';
 import { VISIBLE_ROWS } from '../config/layout';
 import { PAYLINES } from '../config/paylines';
 import { PAYTABLE } from '../config/paytable';
@@ -26,6 +27,10 @@ const SCREEN_MARGIN = 0.97;
 /** Símbolos sin premio propio, con lo que hacen. */
 const SPECIAL_SYMBOLS: readonly { id: SymbolId; note: string }[] = [
   { id: 'wild', note: 'Comodín: vale por\ncualquier símbolo.\nSolo rueda central.' },
+  {
+    id: 'portal',
+    note: `3 a la vista:\n${FREE_SPINS} tiradas gratis\ncon premios ×${FREE_SPIN_MULTIPLIER}.`,
+  },
 ];
 
 /**
@@ -160,7 +165,7 @@ export class InfoScreen extends Container {
         `• Las ${PAYLINES.length} líneas juegan en cada tirada.`,
         '• Si aciertas varias líneas, los premios se suman.',
         `• Cada tirada con premio da una estrella. Con ${STARS_PER_BONUS} estrellas consigues un bono para el minijuego.`,
-        `• De media, y a muy largo plazo, devuelve el ${formatPercent(rtp)} de lo apostado, bonos incluidos. En una partida puede pasar cualquier cosa.`,
+        `• De media, y a muy largo plazo, devuelve el ${formatPercent(rtp)} de lo apostado, con todo incluido. En una partida puede pasar cualquier cosa.`,
         '• Los créditos son ficticios: no se juega con dinero real.',
       ].join('\n'),
       style: { ...boldText(25, 0xe6e9ff), wordWrap: true, wordWrapWidth: BLOCK_WIDTH, lineHeight: 35 },
