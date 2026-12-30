@@ -1,17 +1,15 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import type { Art } from '../art/loadArt';
 import type { SoundPlayer } from '../audio/SoundPlayer';
 import { BONUS_BOARD, BONUS_SHOTS, STARS_PER_BONUS } from '../config/bonus';
 import type { BonusGame } from '../logic/BonusGame';
 import type { SlotGame } from '../logic/SlotGame';
 import { Button } from '../ui/Button';
-import { boldText, formatCredits } from '../ui/textStyle';
+import { formatCredits } from '../ui/textStyle';
+import { centeredText, OverlayPanel, PANEL_CENTER, PANEL_WIDTH } from './OverlayPanel';
 import { SaucerTarget } from './SaucerTarget';
 
-const WIDTH = 720;
-const HEIGHT = 880;
-const CENTER = WIDTH / 2;
-const SCREEN_MARGIN = 0.97;
+const CENTER = PANEL_CENTER;
 const COLUMNS = 3;
 const TARGET_GAP_X = 212;
 const TARGET_GAP_Y = 162;
@@ -31,22 +29,20 @@ interface BonusScreenActions {
 }
 
 /** Sección de bonos: estrellas reunidas, bonos pendientes y el minijuego de los platillos. */
-export class BonusScreen extends Container {
-  private readonly veil = new Graphics().rect(0, 0, 1, 1).fill({ color: 0x05030f, alpha: 0.82 });
-  private readonly panel = new Container();
-  private readonly title = centered('', 44, 0xffd45e, 62);
+export class BonusScreen extends OverlayPanel {
+  private readonly title = centeredText('', 44, 0xffd45e, 62);
   private readonly closeButton: Button;
   private readonly actionButton: Button;
 
   private readonly lobby = new Container();
   private readonly stars = new Graphics();
-  private readonly starsText = centered('', 28, 0xffffff, 218);
-  private readonly bonusesText = centered('', 44, 0xffd45e, 610);
-  private readonly rangeText = centered('', 26, 0xc3cbff, 664);
+  private readonly starsText = centeredText('', 28, 0xffffff, 218);
+  private readonly bonusesText = centeredText('', 44, 0xffd45e, 610);
+  private readonly rangeText = centeredText('', 26, 0xc3cbff, 664);
 
   private readonly board = new Container();
-  private readonly shotsText = centered('', 30, 0xffffff, 140);
-  private readonly totalText = centered('', 44, 0xffd45e, 696);
+  private readonly shotsText = centeredText('', 30, 0xffffff, 140);
+  private readonly totalText = centeredText('', 44, 0xffd45e, 696);
   private readonly targets: SaucerTarget[];
 
   private bonus: BonusGame | null = null;
@@ -58,15 +54,7 @@ export class BonusScreen extends Container {
     private readonly sound: SoundPlayer,
     private readonly actions: BonusScreenActions,
   ) {
-    super();
-    this.visible = false;
-    this.veil.eventMode = 'static';
-    this.veil.on('pointertap', () => this.close());
-    this.panel.eventMode = 'static';
-    const background = new Graphics()
-      .roundRect(0, 0, WIDTH, HEIGHT, 30)
-      .fill(0x141b42)
-      .stroke({ width: 5, color: 0x7f8cff, alignment: 1 });
+    super(() => this.close());
 
     this.closeButton = new Button({
       label: '×',
@@ -75,7 +63,7 @@ export class BonusScreen extends Container {
       fontSize: 46,
       onPress: () => this.close(),
     });
-    this.closeButton.position.set(WIDTH - 62, 56);
+    this.closeButton.position.set(PANEL_WIDTH - 62, 56);
     this.actionButton = new Button({
       label: '',
       width: 400,
@@ -85,7 +73,7 @@ export class BonusScreen extends Container {
     });
     this.actionButton.position.set(CENTER, 800);
 
-    const rules = centered(
+    const rules = centeredText(
       [
         'Cada tirada con premio te da una estrella.',
         `Con ${STARS_PER_BONUS} estrellas consigues un bono.`,
@@ -113,14 +101,12 @@ export class BonusScreen extends Container {
     this.board.addChild(this.shotsText, ...this.targets, this.totalText);
 
     this.panel.addChild(
-      background,
       this.title,
       this.lobby,
       this.board,
       this.actionButton,
       this.closeButton,
     );
-    this.addChild(this.veil, this.panel);
   }
 
   open(): void {
@@ -161,13 +147,6 @@ export class BonusScreen extends Container {
     if (this.revealIn === null) return;
     this.revealIn -= deltaMS;
     if (this.revealIn <= 0) this.finishGame();
-  }
-
-  layout(screenWidth: number, screenHeight: number): void {
-    const scale = Math.min(screenWidth / WIDTH, screenHeight / HEIGHT) * SCREEN_MARGIN;
-    this.panel.scale.set(scale);
-    this.panel.position.set((screenWidth - WIDTH * scale) / 2, (screenHeight - HEIGHT * scale) / 2);
-    this.veil.scale.set(screenWidth, screenHeight);
   }
 
   private get isPlaying(): boolean {
@@ -236,11 +215,4 @@ export class BonusScreen extends Container {
     this.actionButton.setEnabled(true);
     this.actionButton.setLabel('CONTINUAR');
   }
-}
-
-function centered(text: string, fontSize: number, color: number, y: number): Text {
-  const label = new Text({ text, style: { ...boldText(fontSize, color), align: 'center' } });
-  label.anchor.set(0.5);
-  label.position.set(CENTER, y);
-  return label;
 }
