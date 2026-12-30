@@ -7,6 +7,7 @@ import { Background } from './scenes/Background';
 import { BonusScreen } from './scenes/BonusScreen';
 import { Characters } from './scenes/Characters';
 import { DoubleScreen } from './scenes/DoubleScreen';
+import { EscapeScreen } from './scenes/EscapeScreen';
 import { GameScene } from './scenes/GameScene';
 import { LoadingScreen } from './scenes/LoadingScreen';
 import { InfoScreen } from './scenes/InfoScreen';
@@ -90,6 +91,14 @@ async function start(): Promise<void> {
 
   const bonus = new BonusScreen(art, game, sound, {
     onPaid: () => scene.showBonusPaid(),
+    onEscape: () => escape.start(),
+  });
+  const escape = new EscapeScreen(art, game, sound, {
+    onPaid: () => scene.showBonusPaid(),
+    onClose: () => {
+      bonus.open();
+      sound.play('click');
+    },
   });
   const openBonus = (): void => {
     if (!scene.isIdle) return;
@@ -158,6 +167,7 @@ async function start(): Promise<void> {
     muteButton,
     musicButton,
     bonus,
+    escape,
     double,
     info,
   );
@@ -172,6 +182,7 @@ async function start(): Promise<void> {
     scene.celebration.layout(width, height, screen.scene);
     info.layout(width, height);
     bonus.layout(width, height);
+    escape.layout(width, height);
     double.layout(width, height);
     bonusButton.layout(width);
     infoButton.layout(width);
@@ -187,6 +198,7 @@ async function start(): Promise<void> {
     startScreen.update(ticker.deltaMS);
     scene.alpha = 1 - startScreen.alpha;
     bonus.update(ticker.deltaMS);
+    escape.update(ticker.deltaMS);
     double.update(ticker.deltaMS);
     infoButton.setEnabled(scene.isIdle);
     bonusButton.setEnabled(scene.isIdle);
@@ -204,7 +216,10 @@ async function start(): Promise<void> {
     } else if (bonus.visible) {
       if (event.code === 'Escape' || event.code === 'KeyB') bonus.close();
       else if (event.code === 'Space') bonus.act();
-      else if (/^Digit[1-9]$/.test(event.code)) bonus.shoot(Number(event.code.slice(-1)) - 1);
+      else if (/^Digit[1-9]$/.test(event.code)) bonus.pressNumber(Number(event.code.slice(-1)) - 1);
+    } else if (escape.visible) {
+      if (['Space', 'Enter'].includes(event.code)) escape.act();
+      else if (/^Digit[1-3]$/.test(event.code)) escape.open(Number(event.code.slice(-1)) - 1);
     } else if (double.visible) {
       if (['Space', 'Enter', 'Escape'].includes(event.code)) double.act();
       else if (event.code === 'Digit1') double.pick(0);

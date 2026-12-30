@@ -125,16 +125,26 @@ a la larga ni da ni quita, así que no cambia el retorno. El bote y las tiradas 
 ## Bonos
 
 Cada tirada con premio da una estrella, y 10 estrellas dan un bono: de media, uno cada 39 tiradas.
-Con él se juega a **Caza de platillos**: hay 9 platillos, se dispara a 3 y se cobra lo que escondan
-(también con las teclas del 1 al 9).
+Cada bono se gasta en uno de los dos minijuegos, a elegir. También se juegan con las teclas de los
+números. De media dan lo mismo, 3,33 veces la apuesta total, pero uno es más tranquilo que el otro.
+
+**Caza de platillos**: hay 9 platillos, se dispara a 3 y se cobra lo que escondan.
 
 - Los premios se barajan antes del primer disparo y no se mueven: la elección es real. Al terminar
   se enseña lo que había en los demás.
-- Siempre se gana algo: entre 0,4 y 8 veces la apuesta total, y 3,33 de media.
-- El bono vale la apuesta **media** de sus 10 estrellas. Así no sirve reunirlas apostando poco y
+- Siempre se gana algo: entre 0,4 y 8 veces la apuesta total.
+
+**Fuga de la nave**: 5 pisos con 3 escotillas, y el marciano detrás de una.
+
+- Cada piso superado sube el premio: 4,4, 6, 8,4, 12 y 17,4 veces la apuesta total. Se puede salir
+  con él o seguir. Si aparece el marciano, quedan 1,2.
+- Los premios están calculados para que seguir o plantarse valga lo mismo de media: la decisión es
+  cuánto riesgo se quiere, no hay una jugada mejor.
+
+En los dos, el bono vale la apuesta **media** de sus 10 estrellas. Así no sirve reunirlas apostando poco y
   subir la apuesta en la última.
 
-Los valores están en `src/config/bonus.ts`.
+Los valores están en `src/config/bonus.ts` y `src/config/escape.ts`.
 
 ## Matemáticas
 

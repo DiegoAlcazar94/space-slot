@@ -1,7 +1,8 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, type Text } from 'pixi.js';
 import type { Art } from '../art/loadArt';
 import type { SoundPlayer } from '../audio/SoundPlayer';
 import { BONUS_BOARD, BONUS_SHOTS, STARS_PER_BONUS } from '../config/bonus';
+import { ESCAPE_CONSOLATION, ESCAPE_PRIZES } from '../config/escape';
 import type { BonusGame } from '../logic/BonusGame';
 import type { SlotGame } from '../logic/SlotGame';
 import { Button } from '../ui/Button';
@@ -26,9 +27,11 @@ const MAX_TIMES = sum(byPrize.slice(-BONUS_SHOTS));
 interface BonusScreenActions {
   /** El saldo ha cambiado: se ha cobrado un disparo. */
   onPaid: () => void;
+  /** Jugar el bono en la fuga de la nave, que tiene su propia pantalla. */
+  onEscape: () => void;
 }
 
-/** Sección de bonos: estrellas reunidas, bonos pendientes y el minijuego de los platillos. */
+/** Sección de bonos: estrellas reunidas, elección de minijuego y la caza de platillos. */
 export class BonusScreen extends OverlayPanel {
   private readonly title = centeredText('', 44, 0xffd45e, 62);
   private readonly closeButton: Button;
@@ -37,8 +40,9 @@ export class BonusScreen extends OverlayPanel {
   private readonly lobby = new Container();
   private readonly stars = new Graphics();
   private readonly starsText = centeredText('', 28, 0xffffff, 218);
-  private readonly bonusesText = centeredText('', 44, 0xffd45e, 610);
-  private readonly rangeText = centeredText('', 26, 0xc3cbff, 664);
+  private readonly bonusesText = centeredText('', 44, 0xffd45e, 582);
+  private readonly chooseText = centeredText('', 26, 0xc3cbff, 632);
+  private readonly choices: { button: Button; range: Text; min: number; max: number }[];
 
   private readonly board = new Container();
   private readonly shotsText = centeredText('', 30, 0xffffff, 140);
@@ -78,17 +82,36 @@ export class BonusScreen extends OverlayPanel {
         'Cada tirada con premio te da una estrella.',
         `Con ${STARS_PER_BONUS} estrellas consigues un bono.`,
         '',
-        `En cada bono disparas a ${BONUS_SHOTS} platillos de ${BONUS_BOARD.length}`,
-        'y te llevas los créditos que escondan.',
+        `Platillos: disparas a ${BONUS_SHOTS} de ${BONUS_BOARD.length} y sumas lo que escondan.`,
+        'Fuga: sube pisos y sal antes de que te pillen.',
+        'De media, los dos dan lo mismo.',
         '',
         'El premio depende de la apuesta media',
         'con la que reuniste las estrellas.',
       ].join('\n'),
-      27,
+      25,
       0xe6e9ff,
-      408,
+      394,
     );
-    this.lobby.addChild(this.stars, this.starsText, rules, this.bonusesText, this.rangeText);
+    const choice = (label: string, side: -1 | 1, min: number, max: number, onPress: () => void) => {
+      const button = new Button({ label, width: 320, height: 96, fontSize: 32, onPress });
+      button.position.set(CENTER + side * 172, 722);
+      const range = centeredText('', 23, 0xc3cbff, 806);
+      range.x = button.x;
+      return { button, range, min, max };
+    };
+    this.choices = [
+      choice('PLATILLOS', -1, MIN_TIMES, MAX_TIMES, () => this.playSaucers()),
+      choice('FUGA', 1, ESCAPE_CONSOLATION, ESCAPE_PRIZES.at(-1)!, () => this.playEscape()),
+    ];
+    this.lobby.addChild(
+      this.stars,
+      this.starsText,
+      rules,
+      this.bonusesText,
+      this.chooseText,
+      ...this.choices.flatMap(({ button, range }) => [button, range]),
+    );
 
     this.targets = BONUS_BOARD.map((_, index) => {
       const target = new SaucerTarget(art, () => this.shoot(index));
@@ -121,12 +144,30 @@ export class BonusScreen extends OverlayPanel {
     this.sound.play('click');
   }
 
-  /** Botón principal: empezar un bono o, al terminarlo, volver a la sección. */
+  /** Al terminar los platillos, vuelve a la sección. */
   act(): void {
-    if (this.isPlaying) return;
-    if (this.board.visible) this.showLobby();
-    else if (this.game.bonuses > 0) this.startGame();
-    else return;
+    if (this.isPlaying || !this.board.visible) return;
+    this.showLobby();
+    this.sound.play('click');
+  }
+
+  /** Teclas numéricas: eligen minijuego y, dentro de los platillos, el objetivo. */
+  pressNumber(index: number): void {
+    if (this.board.visible) this.shoot(index);
+    else if (index === 0) this.playSaucers();
+    else if (index === 1) this.playEscape();
+  }
+
+  private playSaucers(): void {
+    if (this.game.bonuses === 0) return;
+    this.startGame();
+    this.sound.play('click');
+  }
+
+  private playEscape(): void {
+    if (this.game.bonuses === 0) return;
+    this.visible = false;
+    this.actions.onEscape();
     this.sound.play('click');
   }
 
@@ -169,13 +210,15 @@ export class BonusScreen extends OverlayPanel {
     this.starsText.text = `Llevas ${stars} de ${STARS_PER_BONUS} estrellas`;
     this.bonusesText.text =
       bonuses === 0 ? 'Aún no tienes bonos' : `Tienes ${bonuses} ${bonuses === 1 ? 'bono' : 'bonos'}`;
-    this.rangeText.text =
-      nextBonusValue === undefined
-        ? 'Sigue girando para conseguir uno'
-        : `El próximo da entre ${formatCredits(Math.round(MIN_TIMES * nextBonusValue))} y ${formatCredits(Math.round(MAX_TIMES * nextBonusValue))} créditos`;
-    this.actionButton.visible = true;
-    this.actionButton.setLabel('JUGAR BONO');
-    this.actionButton.setEnabled(bonuses > 0);
+    this.chooseText.text = bonuses === 0 ? 'Sigue girando para conseguir uno' : 'Elige minijuego';
+    for (const { button, range, min, max } of this.choices) {
+      button.setEnabled(bonuses > 0);
+      range.text =
+        nextBonusValue === undefined
+          ? ''
+          : `De ${formatCredits(Math.round(min * nextBonusValue))} a ${formatCredits(Math.round(max * nextBonusValue))} créditos`;
+    }
+    this.actionButton.visible = false;
   }
 
   private startGame(): void {
