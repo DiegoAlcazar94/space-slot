@@ -27,6 +27,14 @@ export class BonusGame {
     return this.won;
   }
 
+  /** Lo que darían los disparos que quedan si se gastaran en los primeros platillos libres. */
+  get unclaimed(): number {
+    return this.prizes
+      .filter((_, target) => !this.shot.has(target))
+      .slice(0, this.shotsLeft)
+      .reduce((sum, prize) => sum + prize, 0);
+  }
+
   canShoot(target: number): boolean {
     return !this.isOver && target in this.prizes && !this.shot.has(target);
   }

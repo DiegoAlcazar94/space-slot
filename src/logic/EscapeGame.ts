@@ -13,7 +13,7 @@ export class EscapeGame {
   /** `lineBet` es la apuesta por línea con la que se ganó el bono. */
   constructor(
     rng: Rng,
-    private readonly lineBet: number,
+    readonly lineBet: number,
   ) {
     this.martians = ESCAPE_PRIZES.map(() => rng.nextInt(ESCAPE_DOORS));
   }

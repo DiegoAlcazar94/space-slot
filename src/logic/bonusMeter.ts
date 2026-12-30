@@ -1,9 +1,25 @@
 import { STARS_PER_BONUS } from '../config/bonus';
 
+export interface BonusMeterState {
+  /** Apuesta por línea de cada estrella reunida. */
+  starBets: readonly number[];
+  /** Valor de cada bono por jugar. */
+  pending: readonly number[];
+}
+
 /** Guarda las estrellas reunidas y los bonos pendientes de jugar. */
 export class BonusMeter {
-  private readonly starBets: number[] = [];
-  private readonly pending: number[] = [];
+  private readonly starBets: number[];
+  private readonly pending: number[];
+
+  constructor(state: BonusMeterState = { starBets: [], pending: [] }) {
+    this.starBets = [...state.starBets];
+    this.pending = [...state.pending];
+  }
+
+  get state(): BonusMeterState {
+    return { starBets: [...this.starBets], pending: [...this.pending] };
+  }
 
   get stars(): number {
     return this.starBets.length;

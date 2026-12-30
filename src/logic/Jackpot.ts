@@ -6,7 +6,16 @@ const UNITS = 1000;
 /** Bote progresivo: crece con cada apuesta y puede tocar en cualquier tirada pagada. */
 export class Jackpot {
   /** En milésimas de crédito: con decimales, los redondeos acabarían descuadrando el bote. */
-  private units = JACKPOT_SEED * UNITS;
+  private units: number;
+
+  /** `units` es el valor guardado de una partida anterior. */
+  constructor(units = 0) {
+    this.units = Math.max(units, JACKPOT_SEED * UNITS);
+  }
+
+  get state(): number {
+    return this.units;
+  }
 
   get amount(): number {
     return this.units / UNITS;

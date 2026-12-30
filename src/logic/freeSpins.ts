@@ -7,6 +7,12 @@ export interface FreeSpinsSummary {
   won: number;
 }
 
+export interface FreeSpinsState {
+  left: number;
+  played: number;
+  won: number;
+}
+
 /** Hay portal en todas las ruedas. La fila da igual: no hace falta que formen línea. */
 export function hasPortals(grid: readonly (readonly SymbolId[])[]): boolean {
   return grid.every((symbols) => symbols.includes('portal'));
@@ -14,9 +20,19 @@ export function hasPortals(grid: readonly (readonly SymbolId[])[]): boolean {
 
 /** Ronda de tiradas gratis: cuántas quedan y cuánto se lleva ganado. */
 export class FreeSpinsRound {
-  private left = 0;
-  private played = 0;
-  private won = 0;
+  private left: number;
+  private played: number;
+  private won: number;
+
+  constructor({ left, played, won }: FreeSpinsState = { left: 0, played: 0, won: 0 }) {
+    this.left = left;
+    this.played = played;
+    this.won = won;
+  }
+
+  get state(): FreeSpinsState {
+    return { left: this.left, played: this.played, won: this.won };
+  }
 
   get remaining(): number {
     return this.left;

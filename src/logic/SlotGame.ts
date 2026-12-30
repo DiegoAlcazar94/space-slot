@@ -5,10 +5,10 @@ import { PAYLINES } from '../config/paylines';
 import { PAYTABLE } from '../config/paytable';
 import { REEL_STRIPS } from '../config/reelStrips';
 import { BonusGame } from './BonusGame';
-import { BonusMeter } from './bonusMeter';
+import { BonusMeter, type BonusMeterState } from './bonusMeter';
 import { DoubleGame, type Card } from './DoubleGame';
 import { EscapeGame } from './EscapeGame';
-import { FreeSpinsRound, hasPortals, type FreeSpinsSummary } from './freeSpins';
+import { FreeSpinsRound, hasPortals, type FreeSpinsState, type FreeSpinsSummary } from './freeSpins';
 import { Jackpot } from './Jackpot';
 import type { Rng } from './rng';
 import { drawOutcome, type SpinOutcome } from './spinOutcome';
@@ -32,20 +32,68 @@ export interface Round extends SpinOutcome {
   freeSummary?: FreeSpinsSummary;
 }
 
+/** Todo lo que hace falta para seguir una partida más tarde. */
+export interface SavedGame {
+  credits: number;
+  lineBetIndex: number;
+  meter: BonusMeterState;
+  freeSpins: FreeSpinsState;
+  /** Valor del bote, en milésimas de crédito. */
+  jackpot: number;
+}
+
+interface SlotGameOptions {
+  saved?: SavedGame | undefined;
+  /** Se llama en cuanto algo cambia, antes de cualquier animación. */
+  onChange?: (game: SavedGame) => void;
+}
+
 /** Reglas del juego: saldo, apuesta y tiradas. No sabe nada de la pantalla. */
 export class SlotGame {
-  private credits = STARTING_BALANCE;
-  private lineBetIndex = DEFAULT_LINE_BET_INDEX;
-
-  private readonly meter = new BonusMeter();
-  private readonly freeRound = new FreeSpinsRound();
-  private readonly pot = new Jackpot();
+  private credits: number;
+  private lineBetIndex: number;
+  private readonly meter: BonusMeter;
+  private readonly freeRound: FreeSpinsRound;
+  private readonly pot: Jackpot;
+  private readonly onChange: (game: SavedGame) => void;
   private doubleStake = 0;
   private double: DoubleGame | null = null;
   private bonus: BonusGame | null = null;
   private escape: EscapeGame | null = null;
 
-  constructor(private readonly rng: Rng) {}
+  constructor(
+    private readonly rng: Rng,
+    { saved, onChange = () => {} }: SlotGameOptions = {},
+  ) {
+    this.credits = saved?.credits ?? STARTING_BALANCE;
+    this.lineBetIndex = saved?.lineBetIndex ?? DEFAULT_LINE_BET_INDEX;
+    this.meter = new BonusMeter(saved?.meter);
+    this.freeRound = new FreeSpinsRound(saved?.freeSpins);
+    this.pot = new Jackpot(saved?.jackpot);
+    this.onChange = onChange;
+  }
+
+  /**
+   * La partida tal como debe continuar si se cierra ahora. Un minijuego a medias se da por
+   * terminado: se cobran los disparos que falten, o se sale de la nave con lo ganado. Si la fuga
+   * no había pasado del primer piso, el bono se devuelve sin gastar.
+   */
+  get snapshot(): SavedGame {
+    let { credits } = this;
+    let meter = this.meter.state;
+    if (this.bonus) credits += this.bonus.unclaimed;
+    if (this.escape && !this.escape.isOver) {
+      if (this.escape.canLeave) credits += this.escape.total;
+      else meter = { ...meter, pending: [this.escape.lineBet, ...meter.pending] };
+    }
+    return {
+      credits,
+      lineBetIndex: this.lineBetIndex,
+      meter,
+      freeSpins: this.freeRound.state,
+      jackpot: this.pot.state,
+    };
+  }
 
   get stars(): number {
     return this.meter.stars;
@@ -106,6 +154,7 @@ export class SlotGame {
   changeBet(step: 1 | -1): void {
     this.doubleStake = 0;
     if (this.canChangeBet(step)) this.lineBetIndex += step;
+    this.save();
   }
 
   /**
@@ -131,6 +180,7 @@ export class SlotGame {
     if (freeSpinsWon > 0) this.freeRound.award();
     this.doubleStake = free || freeSpinsWon > 0 ? 0 : totalWin - jackpot;
     const freeSummary = free ? this.freeRound.settle(totalWin) : undefined;
+    this.save();
     return {
       ...outcome,
       wins,
@@ -158,18 +208,21 @@ export class SlotGame {
     const { amount } = this.double;
     const won = this.double.pick(card);
     this.credits += won ? amount : -amount;
+    this.save();
     return won;
   }
 
   /** Gasta un bono en la caza de platillos. */
   startBonus(): BonusGame {
     this.bonus = new BonusGame(this.rng, this.takeBonus());
+    this.save();
     return this.bonus;
   }
 
   /** Gasta un bono en la fuga de la nave. */
   startEscape(): EscapeGame {
     this.escape = new EscapeGame(this.rng, this.takeBonus());
+    this.save();
     return this.escape;
   }
 
@@ -178,6 +231,7 @@ export class SlotGame {
     if (!this.escape) throw new Error('No hay ninguna fuga en juego');
     const result = this.escape.open(door);
     if (this.escape.isOver) this.credits += this.escape.total;
+    this.save();
     return result;
   }
 
@@ -186,6 +240,7 @@ export class SlotGame {
     if (!this.escape) throw new Error('No hay ninguna fuga en juego');
     this.escape.leave();
     this.credits += this.escape.total;
+    this.save();
   }
 
   /** Los dos minijuegos gastan los mismos bonos, y solo puede haber uno en marcha. */
@@ -202,11 +257,17 @@ export class SlotGame {
     if (!this.bonus) throw new Error('No hay ningún bono en juego');
     const prize = this.bonus.shoot(target);
     this.credits += prize;
+    this.save();
     return prize;
   }
 
   /** Vuelve a dar los créditos iniciales, solo cuando ya no se puede jugar. */
   refill(): void {
     if (this.isBroke) this.credits = STARTING_BALANCE;
+    this.save();
+  }
+
+  private save(): void {
+    this.onChange(this.snapshot);
   }
 }
