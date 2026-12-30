@@ -2,8 +2,8 @@ import { BONUS_BOARD, BONUS_SHOTS, STARS_PER_BONUS } from '../config/bonus';
 import { PAYLINES, type Payline } from '../config/paylines';
 import { PAYTABLE } from '../config/paytable';
 import { REEL_STRIPS } from '../config/reelStrips';
-import type { SymbolId } from '../config/symbols';
 import type { ReelStrip } from '../logic/strip';
+import type { Paytable } from '../logic/wins';
 
 export interface BonusModel {
   starsPerBonus: number;
@@ -16,7 +16,7 @@ export interface BonusModel {
 export interface MathModel {
   strips: readonly ReelStrip[];
   paylines: readonly Payline[];
-  paytable: Readonly<Record<SymbolId, number>>;
+  paytable: Paytable;
   bonus?: BonusModel;
 }
 

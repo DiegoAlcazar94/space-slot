@@ -14,11 +14,15 @@ describe('tiras', () => {
 
   it.each(REEL_STRIPS.map((strip, reel) => ({ reel, strip })))(
     'la rueda $reel tiene las cantidades previstas',
-    ({ strip }) => {
+    ({ reel, strip }) => {
       const counts = Object.fromEntries(
         SYMBOL_IDS.map((id) => [id, strip.filter((symbol) => symbol === id).length]),
       );
-      expect(counts).toEqual({ martian: 1, saucer: 2, 'ray-gun': 3, helmet: 5, rocket: 6, planet: 7 });
+      expect(counts).toEqual({
+        martian: 1, saucer: 2, 'ray-gun': 3, helmet: 5, rocket: 6,
+        // El comodín solo está en la rueda central, en el sitio de dos planetas.
+        ...(reel === 1 ? { planet: 5, wild: 2 } : { planet: 7, wild: 0 }),
+      });
     },
   );
 

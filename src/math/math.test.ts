@@ -33,10 +33,10 @@ describe('matemáticas del juego', () => {
   const exact = analyze(GAME_MODEL);
 
   // Si falla tras cambiar tiras, líneas o pagos, el juego ya no devuelve lo que dice la guía.
-  it('devuelve el 95,45 % y da premio 1 de cada 4 tiradas', () => {
-    expect(exact.rtp).toBeCloseTo(0.9545, 4);
-    expect(exact.bonusRtp).toBeCloseTo(0.0839, 4);
-    expect(exact.hitRate).toBeCloseTo(0.2518, 4);
+  it('devuelve el 95,66 % y da premio 29 de cada 100 tiradas', () => {
+    expect(exact.rtp).toBeCloseTo(0.9566, 4);
+    expect(exact.bonusRtp).toBeCloseTo(0.0967, 4);
+    expect(exact.hitRate).toBeCloseTo(0.2902, 4);
   });
 
   it('un bono da de media 3,33 apuestas', () => {

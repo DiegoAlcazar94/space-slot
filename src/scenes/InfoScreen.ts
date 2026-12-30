@@ -4,7 +4,12 @@ import { STARS_PER_BONUS } from '../config/bonus';
 import { VISIBLE_ROWS } from '../config/layout';
 import { PAYLINES } from '../config/paylines';
 import { PAYTABLE } from '../config/paytable';
-import { SYMBOL_IDS, SYMBOL_NAMES, type SymbolId } from '../config/symbols';
+import {
+  PAYING_SYMBOL_IDS,
+  SYMBOL_NAMES,
+  type PayingSymbolId,
+  type SymbolId,
+} from '../config/symbols';
 import { analyze } from '../math/analysis';
 import { GAME_MODEL } from '../math/model';
 import { SymbolView } from '../reels/SymbolView';
@@ -14,10 +19,14 @@ import { LINE_COLORS } from './WinLines';
 
 const BLOCK_WIDTH = 660;
 const PADDING = 36;
-const PRIZES_HEIGHT = 500;
+const PRIZES_HEIGHT = 636;
 const RULES_HEIGHT = 532;
 const CELL_HEIGHT = 136;
 const SCREEN_MARGIN = 0.97;
+/** Símbolos sin premio propio, con lo que hacen. */
+const SPECIAL_SYMBOLS: readonly { id: SymbolId; note: string }[] = [
+  { id: 'wild', note: 'Comodín: vale por\ncualquier símbolo.\nSolo rueda central.' },
+];
 
 /**
  * Tabla de pagos, líneas y reglas. Los números salen de la configuración del juego, así que
@@ -31,7 +40,7 @@ export class InfoScreen extends Container {
   private readonly prizes = new Container();
   private readonly rules = new Container();
   private readonly betNote = new Text({ text: '', style: boldText(24, 0xc3cbff) });
-  private readonly amounts = new Map<SymbolId, Text>();
+  private readonly amounts = new Map<PayingSymbolId, Text>();
   private rulesReady = false;
 
   constructor(
@@ -97,17 +106,8 @@ export class InfoScreen extends Container {
     this.betNote.y = 46;
     this.prizes.addChild(heading('PREMIOS'), this.betNote);
 
-    SYMBOL_IDS.forEach((id, index) => {
-      const cell = new Container();
-      cell.position.set((index % 2) * (BLOCK_WIDTH / 2), 92 + Math.floor(index / 2) * CELL_HEIGHT);
-
-      const symbol = new SymbolView(this.art);
-      symbol.show(id);
-      symbol.scale.set(0.78);
-      symbol.position.set(66, CELL_HEIGHT / 2);
-
-      const name = new Text({ text: SYMBOL_NAMES[id], style: boldText(24, 0xffffff) });
-      name.position.set(142, 16);
+    PAYING_SYMBOL_IDS.forEach((id, index) => {
+      const cell = this.createCell(id, index);
       const amount = new Text({ text: '', style: boldText(42, 0xffd45e) });
       amount.position.set(142, 44);
       const multiplier = new Text({
@@ -116,9 +116,30 @@ export class InfoScreen extends Container {
       });
       multiplier.position.set(142, 94);
       this.amounts.set(id, amount);
-      cell.addChild(symbol, name, amount, multiplier);
-      this.prizes.addChild(cell);
+      cell.addChild(amount, multiplier);
     });
+
+    SPECIAL_SYMBOLS.forEach(({ id, note }, index) => {
+      const cell = this.createCell(id, PAYING_SYMBOL_IDS.length + index);
+      const text = new Text({ text: note, style: { ...boldText(20, 0xc3cbff), lineHeight: 26 } });
+      text.position.set(142, 48);
+      cell.addChild(text);
+    });
+  }
+
+  /** Casilla de la tabla con el dibujo y el nombre del símbolo. */
+  private createCell(id: SymbolId, index: number): Container {
+    const cell = new Container();
+    cell.position.set((index % 2) * (BLOCK_WIDTH / 2), 92 + Math.floor(index / 2) * CELL_HEIGHT);
+    const symbol = new SymbolView(this.art);
+    symbol.show(id);
+    symbol.scale.set(0.78);
+    symbol.position.set(66, CELL_HEIGHT / 2);
+    const name = new Text({ text: SYMBOL_NAMES[id], style: boldText(24, 0xffffff) });
+    name.position.set(142, 16);
+    cell.addChild(symbol, name);
+    this.prizes.addChild(cell);
+    return cell;
   }
 
   /** Se crea al abrirla por primera vez, porque calcular el retorno exacto lleva un momento. */

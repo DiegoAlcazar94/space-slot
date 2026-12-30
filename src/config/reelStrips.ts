@@ -3,7 +3,9 @@ import type { ReelStrip } from '../logic/strip';
 /**
  * Tira de cada rueda, de arriba abajo. Cada una de las 24 posiciones sale con la misma
  * probabilidad, así que un símbolo es más raro cuantas menos veces aparece:
- * marciano 1, platillo 2, pistola 3, casco 5, cohete 6 y planeta 7.
+ * marciano 1, platillo 2, pistola 3, casco 5, cohete 6 y planeta 7. En la rueda central,
+ * dos planetas dejan su sitio al átomo, el comodín: con uno en cada rueda, el juego
+ * devolvería casi el doble de lo apostado.
  *
  * Cualquier cambio aquí altera el RTP: compruébalo con `npm run simulate`.
  */
@@ -15,9 +17,9 @@ export const REEL_STRIPS: readonly ReelStrip[] = [
     'martian', 'helmet', 'rocket', 'planet', 'ray-gun', 'rocket',
   ],
   [
-    'planet', 'ray-gun', 'helmet', 'planet', 'rocket', 'helmet',
+    'planet', 'ray-gun', 'helmet', 'wild', 'rocket', 'helmet',
     'planet', 'rocket', 'ray-gun', 'planet', 'rocket', 'helmet',
-    'planet', 'rocket', 'martian', 'planet', 'rocket', 'helmet',
+    'planet', 'rocket', 'martian', 'wild', 'rocket', 'helmet',
     'saucer', 'planet', 'helmet', 'ray-gun', 'saucer', 'rocket',
   ],
   [

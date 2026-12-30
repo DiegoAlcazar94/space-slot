@@ -1,11 +1,11 @@
 import { VISIBLE_ROWS } from '../config/layout';
-import { SYMBOL_IDS, type SymbolId } from '../config/symbols';
+import { PAYING_SYMBOL_IDS, type PayingSymbolId, type SymbolId } from '../config/symbols';
 import { visibleSymbols } from '../logic/strip';
 import { findWins } from '../logic/wins';
 import type { BonusModel, MathModel } from './model';
 
 export interface SymbolStats {
-  symbol: SymbolId;
+  symbol: PayingSymbolId;
   /** Probabilidad de que forme premio en una línea concreta. */
   lineChance: number;
   /** Parte del retorno que aporta. La suma de todos los símbolos es el retorno de las líneas. */
@@ -51,7 +51,7 @@ export function analyze(model: MathModel): ExactStats {
   let hits = 0;
   let maxWin = 0;
   let maxWinCount = 0;
-  const count = new Map<SymbolId, number>();
+  const count = new Map<PayingSymbolId, number>();
 
   const grid: SymbolId[][] = [];
   const visit = (reel: number): void => {
@@ -94,7 +94,7 @@ export function analyze(model: MathModel): ExactStats {
     stdDev: Math.sqrt(sumOfSquares / combinations - linesRtp ** 2),
     maxWin,
     maxWinChance: maxWinCount / combinations,
-    symbols: SYMBOL_IDS.map((symbol) => {
+    symbols: PAYING_SYMBOL_IDS.map((symbol) => {
       const lineChance = (count.get(symbol) ?? 0) / combinations / model.paylines.length;
       return { symbol, lineChance, rtp: lineChance * model.paytable[symbol] };
     }),

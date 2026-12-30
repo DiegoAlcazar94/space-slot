@@ -1,16 +1,16 @@
-import type { SymbolId } from './symbols';
+import type { PayingSymbolId } from './symbols';
 
 /**
  * Premio por 3 símbolos iguales en una línea, en veces la apuesta de esa línea.
- * Cuanto más raro es el símbolo, más paga. Las líneas devuelven un 87,06 % y los
- * bonos, un 8,39 %: en total, un 95,45 %. Cualquier cambio lo altera: compruébalo con
+ * Cuanto más raro es el símbolo, más paga. Las líneas devuelven un 85,99 % y los
+ * bonos, un 9,67 %: en total, un 95,66 %. Cualquier cambio lo altera: compruébalo con
  * `npm run simulate`.
  */
-export const PAYTABLE: Readonly<Record<SymbolId, number>> = {
+export const PAYTABLE: Readonly<Record<PayingSymbolId, number>> = {
   martian: 500,
-  saucer: 200,
-  'ray-gun': 80,
-  helmet: 25,
-  rocket: 12,
+  saucer: 100,
+  'ray-gun': 40,
+  helmet: 15,
+  rocket: 8,
   planet: 6,
 };

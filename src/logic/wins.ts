@@ -1,27 +1,38 @@
 import type { Payline } from '../config/paylines';
-import type { SymbolId } from '../config/symbols';
+import { PAYING_SYMBOL_IDS, type PayingSymbolId, type SymbolId } from '../config/symbols';
+
+export type Paytable = Readonly<Record<PayingSymbolId, number>>;
 
 export interface LineWin {
   /** Posición de la línea en la lista de líneas del juego. */
   line: number;
-  symbol: SymbolId;
+  /** Símbolo que se paga: el que completan los comodines, si los hay. */
+  symbol: PayingSymbolId;
   amount: number;
 }
 
-/** Busca las líneas con el mismo símbolo en todas las ruedas. `grid` va por rueda y fila. */
+/**
+ * Busca las líneas con el mismo símbolo en todas las ruedas. El comodín vale por cualquiera
+ * que tenga premio. `grid` va por rueda y fila.
+ */
 export function findWins(
   grid: readonly (readonly SymbolId[])[],
   paylines: readonly Payline[],
-  paytable: Readonly<Record<SymbolId, number>>,
+  paytable: Paytable,
   lineBet: number,
 ): LineWin[] {
   const wins: LineWin[] = [];
   paylines.forEach((rows, line) => {
-    const symbols = rows.map((row, reel) => grid[reel]?.[row]);
-    const symbol = symbols[0];
-    if (symbol !== undefined && symbols.every((other) => other === symbol)) {
-      wins.push({ line, symbol, amount: paytable[symbol] * lineBet });
-    }
+    const symbol = lineSymbol(rows.map((row, reel) => grid[reel]?.[row]));
+    if (symbol) wins.push({ line, symbol, amount: paytable[symbol] * lineBet });
   });
   return wins;
+}
+
+function lineSymbol(symbols: readonly (SymbolId | undefined)[]): PayingSymbolId | undefined {
+  const base = symbols.find((symbol) => symbol !== 'wild');
+  // Una línea entera de comodines vale por el símbolo que más paga.
+  if (base === undefined) return symbols.includes(undefined) ? undefined : PAYING_SYMBOL_IDS[0];
+  if (!symbols.every((symbol) => symbol === base || symbol === 'wild')) return undefined;
+  return PAYING_SYMBOL_IDS.find((id) => id === base);
 }

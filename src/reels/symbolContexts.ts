@@ -60,7 +60,23 @@ const painters: Record<SymbolId, (g: GraphicsContext) => void> = {
       .bezierCurveTo(-58, 27, 58, 27, 62, 4)
       .stroke({ width: 8, color: 0xffd98a });
   },
+  wild: (g) => {
+    for (const tilt of [0, 60, 120]) g.poly(orbit(tilt), true).stroke({ width: 6, color: 0x4fd8ff });
+    g.circle(0, 0, 17).fill(0xffd45e).stroke({ width: 4, color: 0xe8453c });
+    for (const [x, y] of [[-58, 0], [29, -50], [29, 50]] as const) g.circle(x, y, 8).fill(0xe8453c);
+  },
 };
+
+/** Órbita ovalada del átomo, girada `degrees` grados. */
+function orbit(degrees: number): { x: number; y: number }[] {
+  const tilt = (degrees * Math.PI) / 180;
+  return Array.from({ length: 48 }, (_, i) => {
+    const angle = (i / 48) * Math.PI * 2;
+    const x = Math.cos(angle) * 58;
+    const y = Math.sin(angle) * 20;
+    return { x: x * Math.cos(tilt) - y * Math.sin(tilt), y: x * Math.sin(tilt) + y * Math.cos(tilt) };
+  });
+}
 
 /**
  * Un dibujo por símbolo, compartido por todas las ruedas. Para cambiar el símbolo de una

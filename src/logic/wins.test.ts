@@ -21,6 +21,24 @@ describe('líneas de premio', () => {
   });
 });
 
+describe('comodín', () => {
+  const others = [['planet', 'saucer', 'rocket'], ['rocket', 'helmet', 'ray-gun']] as SymbolId[][];
+  const middle = (...row: SymbolId[]) => wins(screen(others[0]!, row, others[1]!)).filter((win) => win.line === 0);
+
+  it('completa la línea con el símbolo de los demás', () => {
+    expect(middle('saucer', 'wild', 'saucer')).toEqual([{ line: 0, symbol: 'saucer', amount: PAYTABLE.saucer }]);
+    expect(middle('wild', 'planet', 'wild')).toEqual([{ line: 0, symbol: 'planet', amount: PAYTABLE.planet }]);
+  });
+
+  it('no arregla una línea con dos símbolos distintos', () => {
+    expect(middle('saucer', 'wild', 'planet')).toEqual([]);
+  });
+
+  it('tres comodines pagan como el mejor símbolo', () => {
+    expect(middle('wild', 'wild', 'wild')).toEqual([{ line: 0, symbol: 'martian', amount: PAYTABLE.martian }]);
+  });
+});
+
 describe('findWins', () => {
   it('no paga sin 3 iguales en línea', () => {
     expect(

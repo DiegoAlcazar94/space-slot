@@ -89,17 +89,20 @@ y el premio multiplica la apuesta de esa línea.
 | Símbolo | Veces en cada tira | Premio |
 | --- | --- | --- |
 | Marciano | 1 de 24 | x500 |
-| Platillo volante | 2 de 24 | x200 |
-| Pistola láser | 3 de 24 | x80 |
-| Casco | 5 de 24 | x25 |
-| Cohete | 6 de 24 | x12 |
-| Planeta | 7 de 24 | x6 |
+| Platillo volante | 2 de 24 | x100 |
+| Pistola láser | 3 de 24 | x40 |
+| Casco | 5 de 24 | x15 |
+| Cohete | 6 de 24 | x8 |
+| Planeta | 7 de 24 (5 en la central) | x6 |
+| Átomo | 2 de 24, solo en la central | Comodín |
+
+El **átomo** es el comodín: vale por cualquier símbolo para completar una línea.
 
 Los créditos son ficticios: se empieza con 1.000 y se recargan gratis al agotarse.
 
 ## Bonos
 
-Cada tirada con premio da una estrella, y 10 estrellas dan un bono: de media, uno cada 40 tiradas.
+Cada tirada con premio da una estrella, y 10 estrellas dan un bono: de media, uno cada 34 tiradas.
 Con él se juega a **Caza de platillos**: hay 9 platillos, se dispara a 3 y se cobra lo que escondan
 (también con las teclas del 1 al 9).
 
@@ -115,10 +118,10 @@ Los valores están en `src/config/bonus.ts`.
 
 | | |
 | --- | --- |
-| Retorno al jugador (RTP) | 95,45 %: 87,06 % en líneas y 8,39 % en bonos |
-| Tiradas con premio | 25,2 % (1 de cada 4) |
-| Volatilidad de las líneas (desviación típica) | 3,48 apuestas |
-| Premio máximo de una tirada | 100 veces la apuesta total (1 de cada 2.765 tiradas) |
+| Retorno al jugador (RTP) | 95,66 %: 85,99 % en líneas y 9,67 % en bonos |
+| Tiradas con premio | 29,0 % (1 de cada 3,4) |
+| Volatilidad de las líneas (desviación típica) | 3,87 apuestas |
+| Premio máximo de una tirada | 101,6 veces la apuesta total (1 de cada 4.608 tiradas) |
 
 El cálculo es exacto: recorre las 13.824 combinaciones de paradas. La simulación juega
 millones de tiradas con la misma lógica que el juego y sirve para confirmarlo:
@@ -129,7 +132,7 @@ npm run simulate -- 20000000 7    # número de tiradas y semilla
 ```
 
 El RTP es una media a muy largo plazo. En una partida de 200 tiradas con saldo para 100,
-unas 36 de cada 100 personas terminan ganando y el resto, perdiendo o igual.
+unas 32 de cada 100 personas terminan ganando y el resto, perdiendo o igual.
 
 ## Hoja de ruta
 
