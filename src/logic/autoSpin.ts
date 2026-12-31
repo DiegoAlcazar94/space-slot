@@ -25,14 +25,14 @@ export class AutoSpin {
 
   /**
    * Avanza la pausa. Hay que llamarla solo con el juego quieto. Devuelve `true` cuando toca
-   * tirar, y entonces ya ha descontado esa tirada. `pauseMs` es la espera hasta la siguiente.
+   * tirar, y entonces ya ha descontado esa tirada.
    */
-  isDue(deltaMS: number, pauseMs = AUTO_SPIN_PAUSE_MS): boolean {
+  isDue(deltaMS: number): boolean {
     if (!this.isActive) return false;
     this.pause -= deltaMS;
     if (this.pause > 0) return false;
     this.left--;
-    this.pause = pauseMs;
+    this.pause = AUTO_SPIN_PAUSE_MS;
     return true;
   }
 }

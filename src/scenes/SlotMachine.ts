@@ -16,7 +16,6 @@ import {
   TENSION_EXTRA_ROWS,
   TENSION_SLOW_ROWS,
 } from '../config/spin';
-import { TURBO_BASE_FILLER_ROWS, TURBO_EXTRA_FILLER_ROWS_PER_REEL } from '../config/turbo';
 import type { LineWin } from '../logic/wins';
 import { Reel } from '../reels/Reel';
 import { createTitle } from '../ui/gameTitle';
@@ -37,8 +36,6 @@ const TITLE_Y = 52;
 const TITLE_SCALE = 0.82;
 
 interface SpinOptions {
-  /** Giro corto. */
-  turbo: boolean;
   /** La última rueda frena antes de pararse, porque puede dar un premio grande. */
   tension: boolean;
   onReelStop: (index: number) => void;
@@ -74,15 +71,13 @@ export class SlotMachine extends Container {
    */
   async spinTo(
     stops: readonly number[],
-    { turbo, tension, onReelStop }: SpinOptions,
+    { tension, onReelStop }: SpinOptions,
   ): Promise<void> {
     this.winLines.show([]);
-    const baseRows = turbo ? TURBO_BASE_FILLER_ROWS : BASE_FILLER_ROWS;
-    const extraRows = turbo ? TURBO_EXTRA_FILLER_ROWS_PER_REEL : EXTRA_FILLER_ROWS_PER_REEL;
     await Promise.all(
       this.reels.map((reel, index) => {
         // Cada rueda recorre más filas que la anterior, y por eso paran de izquierda a derecha.
-        const fillerRows = baseRows + index * extraRows;
+        const fillerRows = BASE_FILLER_ROWS + index * EXTRA_FILLER_ROWS_PER_REEL;
         const isLast = index === this.reels.length - 1;
         const slow = tension && isLast;
         return reel

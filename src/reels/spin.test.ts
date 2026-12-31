@@ -8,7 +8,6 @@ import {
   SPIN_SPEED,
   TENSION_SLOW_ROWS,
 } from '../config/spin';
-import { TURBO_BASE_FILLER_ROWS, TURBO_EXTRA_FILLER_ROWS_PER_REEL } from '../config/turbo';
 import { symbolAt, visibleSymbols } from '../logic/strip';
 import { spinDuration, spinPosition } from './spinMotion';
 import { buildSpinTape } from './spinTape';
@@ -40,10 +39,6 @@ describe('ritmo del giro', () => {
       seconds(BASE_FILLER_ROWS, EXTRA_FILLER_ROWS_PER_REEL, reel),
     );
     [2.1, 2.7, 3.4].forEach((expected, reel) => expect(stops[reel]).toBeCloseTo(expected, 1));
-  });
-
-  it('el turbo tarda alrededor de un segundo', () => {
-    expect(seconds(TURBO_BASE_FILLER_ROWS, TURBO_EXTRA_FILLER_ROWS_PER_REEL, 2)).toBeCloseTo(1.1, 1);
   });
 });
 

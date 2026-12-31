@@ -5,7 +5,6 @@ import type { SoundName } from '../audio/sounds';
 import { ANNOUNCEMENT_MS } from '../config/celebration';
 import { FREE_SPIN_MULTIPLIER, FREE_SPIN_PAUSE_MS } from '../config/freeSpins';
 import { JACKPOT_BANNER_MS } from '../config/jackpot';
-import { TURBO_PAUSE_MS } from '../config/turbo';
 import { AutoSpin } from '../logic/autoSpin';
 import type { Round, SlotGame } from '../logic/SlotGame';
 import { hasTension } from '../logic/tension';
@@ -43,8 +42,6 @@ export class GameScene extends Container {
   private readonly hud: Hud;
   /** Va aparte de la escena porque cubre toda la pantalla, no solo la máquina. */
   readonly celebration: WinCelebration;
-  /** Giros rápidos. Un cambio a mitad de un giro vale desde el siguiente. */
-  turbo = false;
   private spinning = false;
   private counter: WinCounter | null = null;
   private bonusEarned = false;
@@ -186,10 +183,8 @@ export class GameScene extends Container {
     });
     void this.sound.startSpin();
     // Cada rueda suena un poco más aguda que la anterior.
-    const { turbo } = this;
-    const tension = !turbo && hasTension(round.grid);
+    const tension = hasTension(round.grid);
     await this.machine.spinTo(round.stops, {
-      turbo,
       tension,
       onReelStop: (reel) => {
         this.sound.play('reelStop', 1 + reel * 0.15);
@@ -201,7 +196,7 @@ export class GameScene extends Container {
     this.sound.stopSpin();
     this.spinning = false;
     this.freeShown = this.game.freeSpins;
-    this.freePause = this.turbo ? TURBO_PAUSE_MS : FREE_SPIN_PAUSE_MS;
+    this.freePause = FREE_SPIN_PAUSE_MS;
     this.announce(round);
 
     this.machine.showWins(round.wins, round.freeSpinsWon > 0 ? portalRows(round) : []);
@@ -300,7 +295,7 @@ export class GameScene extends Container {
     }
     if (!this.auto.isActive) return;
     if (!this.game.canSpin) this.stopAuto();
-    else if (this.auto.isDue(deltaMS, this.turbo ? TURBO_PAUSE_MS : undefined)) void this.play();
+    else if (this.auto.isDue(deltaMS)) void this.play();
   }
 
   layout({ x, y, scale }: ScreenLayout['scene']): void {
