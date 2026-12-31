@@ -32,6 +32,14 @@ describe('tiradas automáticas', () => {
     expect(auto.remaining).toBe(8);
   });
 
+  it('admite una pausa más corta', () => {
+    const auto = new AutoSpin();
+    auto.start(10);
+    expect(auto.isDue(16, 200)).toBe(true);
+    expect(auto.isDue(199, 200)).toBe(false);
+    expect(auto.isDue(1, 200)).toBe(true);
+  });
+
   it('no tira si no se ha activado o si se ha parado', () => {
     const auto = new AutoSpin();
     expect(auto.isDue(10_000)).toBe(false);

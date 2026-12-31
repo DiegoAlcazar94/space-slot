@@ -18,8 +18,10 @@ import { BonusButton } from './ui/BonusButton';
 import { InfoButton } from './ui/InfoButton';
 import { MusicButton } from './ui/MusicButton';
 import { MuteButton } from './ui/MuteButton';
+import { TurboButton } from './ui/TurboButton';
 
 const SAVE_KEY = 'space-slot:game';
+const TURBO_KEY = 'space-slot:turbo';
 
 /**
  * Continúa la partida guardada en este navegador. En desarrollo, abrir el juego con `?seed=42`
@@ -30,26 +32,26 @@ function createGame(): { game: SlotGame; isRestored: boolean } {
   if (import.meta.env.DEV && seed) {
     return { game: new SlotGame(createSeededRng(Number(seed))), isRestored: false };
   }
-  const saved = parseGame(readSave());
+  const saved = parseGame(readItem(SAVE_KEY));
   const game = new SlotGame(createCryptoRng(), {
     saved,
-    onChange: (state) => writeSave(serializeGame(state)),
+    onChange: (state) => writeItem(SAVE_KEY, serializeGame(state)),
   });
   return { game, isRestored: saved !== undefined };
 }
 
 /** En navegación privada el almacenamiento puede estar bloqueado: se juega igual, sin guardar. */
-function readSave(): string | null {
+function readItem(key: string): string | null {
   try {
-    return localStorage.getItem(SAVE_KEY);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-function writeSave(text: string): void {
+function writeItem(key: string, text: string): void {
   try {
-    localStorage.setItem(SAVE_KEY, text);
+    localStorage.setItem(key, text);
   } catch {
     // Sin almacenamiento, la partida dura lo que dure la página.
   }
@@ -168,8 +170,18 @@ async function start(): Promise<void> {
   const muteButton = new MuteButton(sound.muted, toggleMuted);
   const musicButton = new MusicButton(toggleMusic);
 
+  scene.turbo = readItem(TURBO_KEY) === '1';
+  const toggleTurbo = (): void => {
+    if (startScreen.isOpen) return;
+    scene.turbo = !scene.turbo;
+    turboButton.setOn(scene.turbo);
+    writeItem(TURBO_KEY, scene.turbo ? '1' : '0');
+    sound.play('click');
+  };
+  const turboButton = new TurboButton(scene.turbo, toggleTurbo);
+
   // La portada tiene sus propios botones de música e información: los de las esquinas esperan.
-  const gameOnly = [scene, infoButton, bonusButton, musicButton];
+  const gameOnly = [scene, infoButton, bonusButton, musicButton, turboButton];
   const showGame = (visible: boolean): void => {
     for (const item of gameOnly) item.visible = visible;
   };
@@ -198,6 +210,7 @@ async function start(): Promise<void> {
     scene.celebration,
     muteButton,
     musicButton,
+    turboButton,
     bonus,
     escape,
     double,
@@ -220,6 +233,7 @@ async function start(): Promise<void> {
     infoButton.layout(width);
     muteButton.layout(width);
     musicButton.layout(width);
+    turboButton.layout(width);
   };
   layout();
   app.renderer.on('resize', layout);
@@ -243,6 +257,7 @@ async function start(): Promise<void> {
     if (event.code === 'Space') event.preventDefault();
     if (event.repeat) return;
     if (event.code === 'KeyM') toggleMuted();
+    else if (event.code === 'KeyT') toggleTurbo();
     else if (info.visible) {
       // Con la tabla abierta, la barra la cierra: nunca apuesta sin que se vea la máquina.
       if (['Space', 'Escape', 'KeyI'].includes(event.code)) closeInfo();

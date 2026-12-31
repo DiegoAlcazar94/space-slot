@@ -11,8 +11,8 @@ export class CornerButton extends Container {
   constructor(
     private readonly side: 'left' | 'right',
     onPress: () => void,
-    /** 0 es el pegado a la esquina; 1, el siguiente hacia el centro. */
-    private readonly slot: 0 | 1 = 0,
+    /** 0 es el pegado a la esquina; 1, el siguiente hacia el centro, y así. */
+    private readonly slot: 0 | 1 | 2 = 0,
   ) {
     super();
     const face = new Graphics()

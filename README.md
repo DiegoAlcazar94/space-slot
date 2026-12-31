@@ -36,6 +36,9 @@ Un premio de 20 veces la apuesta o más abre el cartel de gran premio: otra puls
 **AUTO** deja elegir 10, 20, 50 o infinitas tiradas seguidas. Se detiene con **PARAR**, con la barra espaciadora, al salir un
 gran premio o si no queda saldo para la apuesta. Las opciones están en `src/config/autoSpin.ts`.
 
+El rayo de la esquina, o la tecla **T**, activa el **turbo**: los giros duran la mitad y las tiradas
+seguidas esperan menos. No cambia los premios ni las probabilidades, y se recuerda al volver.
+
 El altavoz de la esquina, o la tecla **M**, quita y pone todo el sonido.
 La nota musical, a su lado, quita solo la música. El navegador no deja sonar nada hasta la primera
 pulsación, así que la música empieza entonces.
@@ -58,7 +61,7 @@ falla, sigue en línea la versión anterior.
 3. La animación recibe las paradas ya decididas y solo las muestra.
 
 Si las dos primeras ruedas dejan a tiro un premio de ×100 o más, o el tercer portal, la última
-frena y se hace esperar: pasa en una de cada 6 o 7 tiradas. Solo se miran las ruedas ya paradas, así
+frena y se hace esperar, salvo en turbo: pasa en una de cada 6 o 7 tiradas. Solo se miran las ruedas ya paradas, así
 que la espera no adelanta el resultado. Los valores están en `src/config/spin.ts`.
 
 El juego usa el generador criptográfico del navegador. El RNG con semilla es predecible y
