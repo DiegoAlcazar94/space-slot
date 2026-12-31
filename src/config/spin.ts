@@ -1,11 +1,14 @@
 /** Velocidad de crucero, en filas por milisegundo. */
-export const SPIN_SPEED = 0.024;
+export const SPIN_SPEED = 0.022;
 /** Tiempo que tarda la rueda en alcanzar esa velocidad. */
 export const ACCELERATION_MS = 220;
 
-/** Filas de relleno que recorre la primera rueda, y las que añade cada rueda siguiente. */
-export const BASE_FILLER_ROWS = 18;
-export const EXTRA_FILLER_ROWS_PER_REEL = 9;
+/**
+ * Filas de relleno que recorre la primera rueda, y las que añade cada rueda siguiente. Con estos
+ * valores paran a los 2,1, 2,7 y 3,4 segundos, al ritmo de una máquina de salón.
+ */
+export const BASE_FILLER_ROWS = 33;
+export const EXTRA_FILLER_ROWS_PER_REEL = 14;
 
 /** Rebote al frenar: cuántas filas se pasa de largo y cuánto tarda en asentarse. */
 export const BOUNCE_ROWS = 0.22;

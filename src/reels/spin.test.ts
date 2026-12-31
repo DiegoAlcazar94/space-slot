@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { VISIBLE_ROWS } from '../config/layout';
 import { REEL_STRIPS } from '../config/reelStrips';
-import { BOUNCE_ROWS, SPIN_SPEED, TENSION_SLOW_ROWS } from '../config/spin';
+import {
+  BASE_FILLER_ROWS,
+  BOUNCE_ROWS,
+  EXTRA_FILLER_ROWS_PER_REEL,
+  SPIN_SPEED,
+  TENSION_SLOW_ROWS,
+} from '../config/spin';
+import { TURBO_BASE_FILLER_ROWS, TURBO_EXTRA_FILLER_ROWS_PER_REEL } from '../config/turbo';
 import { symbolAt, visibleSymbols } from '../logic/strip';
 import { spinDuration, spinPosition } from './spinMotion';
 import { buildSpinTape } from './spinTape';
@@ -21,6 +28,22 @@ describe('buildSpinTape', () => {
       visibleSymbols(strip, stop, VISIBLE_ROWS),
     );
     expect(tape.at(-1)).toBe(symbolAt(strip, stop - 1));
+  });
+});
+
+describe('ritmo del giro', () => {
+  const seconds = (base: number, extra: number, reel: number): number =>
+    spinDuration(VISIBLE_ROWS + base + extra * reel) / 1000;
+
+  it('las ruedas paran a los 2,1, 2,7 y 3,4 segundos', () => {
+    const stops = [0, 1, 2].map((reel) =>
+      seconds(BASE_FILLER_ROWS, EXTRA_FILLER_ROWS_PER_REEL, reel),
+    );
+    [2.1, 2.7, 3.4].forEach((expected, reel) => expect(stops[reel]).toBeCloseTo(expected, 1));
+  });
+
+  it('el turbo tarda alrededor de un segundo', () => {
+    expect(seconds(TURBO_BASE_FILLER_ROWS, TURBO_EXTRA_FILLER_ROWS_PER_REEL, 2)).toBeCloseTo(1.1, 1);
   });
 });
 

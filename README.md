@@ -36,7 +36,7 @@ Un premio de 20 veces la apuesta o más abre el cartel de gran premio: otra puls
 **AUTO** deja elegir 10, 20, 50 o infinitas tiradas seguidas. Se detiene con **PARAR**, con la barra espaciadora, al salir un
 gran premio o si no queda saldo para la apuesta. Las opciones están en `src/config/autoSpin.ts`.
 
-El rayo de la esquina, o la tecla **T**, activa el **turbo**: los giros duran la mitad y las tiradas
+El rayo de la esquina, o la tecla **T**, activa el **turbo**: los giros duran un tercio y las tiradas
 seguidas esperan menos. No cambia los premios ni las probabilidades, y se recuerda al volver.
 
 El altavoz de la esquina, o la tecla **M**, quita y pone todo el sonido.
