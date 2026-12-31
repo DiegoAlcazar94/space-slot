@@ -32,7 +32,9 @@ const REELS_LEFT = (DESIGN_WIDTH - REELS_WIDTH) / 2;
 /** Aire entre las ruedas y la ventana de la imagen del marco. */
 const OPENING_MARGIN = 10;
 
-const TITLE_Y = 78;
+const TITLE_Y = 52;
+/** Algo más pequeño que en la portada, para caber entre las garras del marco. */
+const TITLE_SCALE = 0.82;
 
 interface SpinOptions {
   /** Giro corto. */
@@ -62,6 +64,7 @@ export class SlotMachine extends Container {
     else this.addChild(createDrawnFrame(), ...this.reels);
     const title = createTitle(art);
     title.position.set(DESIGN_WIDTH / 2, TITLE_Y);
+    title.scale.set(title.scale.x * TITLE_SCALE);
     this.addChild(this.winLines, title);
   }
 

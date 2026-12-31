@@ -20,7 +20,7 @@ Sirven PNG, WebP y JPG, pero solo PNG y WebP admiten transparencia.
 | `portal.png` | Agujero negro, da las tiradas gratis | Transparente |
 | `background-landscape.png` | Fondo horizontal | Opaco |
 | `background-portrait.png` | Fondo vertical, para móvil | Opaco |
-| `frame.png` | Marco de la máquina, con el hueco central vacío | Transparente |
+| `frame.png` | Marco de la máquina, con el hueco central vacío y un panel liso arriba para el bote | Transparente |
 | `logo.png` | Título | Transparente |
 | `character-alien.webp` | Alienígena, a la izquierda | Transparente |
 | `character-astronaut.webp` | Astronauta, a la derecha | Transparente |

@@ -11,7 +11,7 @@ const MARGIN = 0.02;
 /** En vertical, parte del alto que puede ocupar la máquina para dejarles sitio encima. */
 const PORTRAIT_SCENE_HEIGHT = 0.7;
 /** Altura del título, en unidades de diseño: en vertical, los pies llegan hasta ahí. */
-const TITLE_TOP = 30;
+const TITLE_TOP = 15;
 
 /**
  * Reparte la pantalla. En horizontal los personajes van a los lados de la máquina, de pie en

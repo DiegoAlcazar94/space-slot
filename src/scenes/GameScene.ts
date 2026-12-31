@@ -18,9 +18,9 @@ import type { ScreenLayout } from './screenLayout';
 import { SlotMachine } from './SlotMachine';
 import { WinCelebration } from './WinCelebration';
 
-const HUD_Y = 690;
+const HUD_Y = 778;
 /** Sobre el borde superior del marco. */
-const JACKPOT_Y = 144;
+const JACKPOT_Y = 121;
 
 interface Status {
   message: string;
@@ -63,7 +63,7 @@ export class GameScene extends Container {
   private playingFree = false;
   /** Bote ganado que aún no se ha anunciado: no se suma todavía al saldo que se enseña. */
   private hiddenJackpot = 0;
-  private readonly jackpotDisplay = new JackpotDisplay();
+  private readonly jackpotDisplay: JackpotDisplay;
   private readonly auto = new AutoSpin();
   private autoMenuOpen = false;
   private status: Status = { message: '' };
@@ -78,6 +78,7 @@ export class GameScene extends Container {
     this.machine = new SlotMachine(art);
     this.celebration = new WinCelebration(art, () => this.act());
     this.hud.y = HUD_Y;
+    this.jackpotDisplay = new JackpotDisplay(art.textures.frame !== undefined);
     this.jackpotDisplay.position.set(DESIGN_WIDTH / 2, JACKPOT_Y);
     this.jackpotDisplay.show(game.jackpot);
     this.addChild(this.machine, this.jackpotDisplay, this.hud);
