@@ -17,7 +17,7 @@ Sirven PNG, WebP y JPG, pero solo PNG y WebP admiten transparencia.
 | `queen.png` | Letra Q (x12) | Transparente |
 | `jack.png` | Letra J (x6) | Transparente |
 | `wild.png` | Átomo, el comodín | Transparente |
-| `portal.png` | Portal, da las tiradas gratis | Transparente |
+| `portal.png` | Agujero negro, da las tiradas gratis | Transparente |
 | `background-landscape.png` | Fondo horizontal | Opaco |
 | `background-portrait.png` | Fondo vertical, para móvil | Opaco |
 | `frame.png` | Marco de la máquina, con el hueco central vacío | Transparente |

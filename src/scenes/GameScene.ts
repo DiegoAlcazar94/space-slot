@@ -231,7 +231,7 @@ export class GameScene extends Container {
       this.announcements.push({
         title: free ? '¡MÁS TIRADAS GRATIS!' : '¡TIRADAS GRATIS!',
         amount: freeSpinsWon,
-        message: `3 portales: ${freeSpinsWon} tiradas gratis con premios ×${FREE_SPIN_MULTIPLIER}`,
+        message: `3 agujeros negros: ${freeSpinsWon} tiradas gratis con premios ×${FREE_SPIN_MULTIPLIER}`,
         sound: 'freeSpins',
       });
     }

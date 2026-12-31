@@ -60,7 +60,7 @@ falla, sigue en línea la versión anterior.
 2. La parada y las dos posiciones siguientes son los símbolos que se ven.
 3. La animación recibe las paradas ya decididas y solo las muestra.
 
-Si las dos primeras ruedas dejan a tiro un premio de ×100 o más, o el tercer portal, la última
+Si las dos primeras ruedas dejan a tiro un premio de ×100 o más, o el tercer agujero negro, la última
 frena y se hace esperar, salvo en turbo: pasa en una de cada 7 tiradas. Solo se miran las ruedas ya paradas, así
 que la espera no adelanta el resultado. Los valores están en `src/config/spin.ts`.
 
@@ -103,7 +103,7 @@ y el premio multiplica la apuesta de esa línea.
 | Q | 4 de 24 (3 en la central) | x12 |
 | J | 7 de 24 (6 en la central) | x6 |
 | Átomo | 2 de 24, solo en la central | Comodín |
-| Portal | 2 de 24 | Tiradas gratis |
+| Agujero negro | 2 de 24 | Tiradas gratis |
 
 El **átomo** es el comodín: vale por cualquier símbolo para completar una línea.
 
@@ -122,9 +122,9 @@ navegador la borra.
 
 ## Tiradas gratis
 
-Un **portal** en cada rueda, en cualquier fila, da 6 tiradas gratis: de media, una vez cada 64
+Un **agujero negro** en cada rueda, en cualquier fila, da 6 tiradas gratis: de media, una vez cada 64
 tiradas. Salen solas, con la misma apuesta, y sus premios se multiplican por 2. Si salen otros 3
-portales durante la ronda, se suman 6 más. Los valores están en `src/config/freeSpins.ts`.
+agujeros negros durante la ronda, se suman 6 más. Los valores están en `src/config/freeSpins.ts`.
 
 ## Bote progresivo
 
