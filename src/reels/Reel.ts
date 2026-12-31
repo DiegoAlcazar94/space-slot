@@ -7,10 +7,12 @@ import { spinDuration, spinPosition } from './spinMotion';
 import { buildSpinTape } from './spinTape';
 import { SymbolView } from './SymbolView';
 
-const PULSE_PERIOD_MS = 700;
-const PULSE_SCALE = 0.1;
+/** Los símbolos premiados crecen dos veces y a la segunda se quedan en grande. */
+const PULSE_PERIOD_MS = 800;
+const PULSE_TOTAL_MS = PULSE_PERIOD_MS * 1.5;
+const PULSE_SCALE = 0.12;
 const DIMMED_ALPHA = 0.3;
-const GLOW_PERIOD_MS = 420;
+const GLOW_PERIOD_MS = 900;
 
 interface Spin {
   elapsed: number;
@@ -86,7 +88,7 @@ export class Reel extends Container {
     });
   }
 
-  /** Hace latir las filas indicadas (0 es la de arriba) y atenúa el resto. */
+  /** Agranda las filas indicadas (0 es la de arriba), con dos latidos, y atenúa el resto. */
   highlightRows(rows: readonly number[]): void {
     this.clearHighlight();
     this.cells.forEach((cell, i) => {
@@ -133,7 +135,7 @@ export class Reel extends Container {
 
   private updatePulse(deltaMS: number): void {
     if (this.winningCells.length === 0) return;
-    this.pulseTime += deltaMS;
+    this.pulseTime = Math.min(this.pulseTime + deltaMS, PULSE_TOTAL_MS);
     const wave = (1 - Math.cos((2 * Math.PI * this.pulseTime) / PULSE_PERIOD_MS)) / 2;
     for (const cell of this.winningCells) cell.scale.set(1 + PULSE_SCALE * wave);
   }
