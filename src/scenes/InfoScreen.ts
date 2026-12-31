@@ -65,6 +65,7 @@ export class InfoScreen extends Container {
     this.panel.eventMode = 'static';
 
     this.closeButton = new Button({
+      art,
       label: '×',
       width: 72,
       height: 60,

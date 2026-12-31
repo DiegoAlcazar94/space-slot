@@ -62,6 +62,7 @@ export class EscapeScreen extends OverlayPanel {
       return door;
     });
     this.actionButton = new Button({
+      art,
       label: '',
       width: 420,
       height: 96,

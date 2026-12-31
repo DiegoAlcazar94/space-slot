@@ -43,6 +43,7 @@ export class StartScreen extends Container {
     });
 
     this.playButton = new Button({
+      art,
       label: 'JUGAR',
       width: 420,
       height: 130,
@@ -52,9 +53,9 @@ export class StartScreen extends Container {
     this.playButton.position.set(CENTER_X, 560);
 
     const small = { width: 320, height: 84, fontSize: 28, secondary: true };
-    this.musicButton = new Button({ ...small, label: '', onPress: onMusic });
+    this.musicButton = new Button({ art, ...small, label: '', onPress: onMusic });
     this.musicButton.position.set(CENTER_X - 175, 725);
-    const infoButton = new Button({ ...small, label: 'INFORMACIÓN', onPress: onInfo });
+    const infoButton = new Button({ art, ...small, label: 'INFORMACIÓN', onPress: onInfo });
     infoButton.position.set(CENTER_X + 175, 725);
 
     const note = centeredText('Créditos ficticios: no se juega con dinero real', 25, 0xc3cbff, 835);

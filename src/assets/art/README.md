@@ -26,11 +26,13 @@ Sirven PNG, WebP y JPG, pero solo PNG y WebP admiten transparencia.
 | `character-astronaut.webp` | Astronauta, a la derecha | Transparente |
 | `coin.png` | Moneda de los premios | Transparente |
 | `big-win-banner.png` | Cartel de gran premio, con el centro libre para el texto | Transparente |
+| `button-spin.png` | Botón ancho, sin texto. El juego lo alarga o acorta sin deformarlo | Transparente |
+| `button-small.png` | Botón pequeño, sin texto | Transparente |
 
 ## Previstas, todavía sin colocar
 
 Puedes guardarlas ya, pero aún no se verán: `side-panel`, `control-bar`,
-`button-spin`, `button-small`, `display` y `app-icon`.
+`display` y `app-icon`.
 
 ## Qué hace el juego por ti
 

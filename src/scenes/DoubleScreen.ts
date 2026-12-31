@@ -52,6 +52,7 @@ export class DoubleScreen extends OverlayPanel {
       return view;
     });
     this.actionButton = new Button({
+      art,
       label: '',
       width: 400,
       height: 96,

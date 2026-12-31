@@ -61,6 +61,7 @@ export class BonusScreen extends OverlayPanel {
     super(() => this.close());
 
     this.closeButton = new Button({
+      art,
       label: '×',
       width: 72,
       height: 60,
@@ -69,6 +70,7 @@ export class BonusScreen extends OverlayPanel {
     });
     this.closeButton.position.set(PANEL_WIDTH - 62, 56);
     this.actionButton = new Button({
+      art,
       label: '',
       width: 400,
       height: 96,
@@ -94,7 +96,7 @@ export class BonusScreen extends OverlayPanel {
       394,
     );
     const choice = (label: string, side: -1 | 1, min: number, max: number, onPress: () => void) => {
-      const button = new Button({ label, width: 320, height: 96, fontSize: 32, onPress });
+      const button = new Button({ art, label, width: 320, height: 96, fontSize: 32, onPress });
       button.position.set(CENTER + side * 172, 722);
       const range = centeredText('', 23, 0xc3cbff, 806);
       range.x = button.x;

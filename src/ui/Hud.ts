@@ -1,4 +1,5 @@
 import { Container, Graphics, Text } from 'pixi.js';
+import type { Art } from '../art/loadArt';
 import { AUTO_SPIN_OPTIONS } from '../config/autoSpin';
 import { DESIGN_WIDTH } from '../config/layout';
 import { Button } from './Button';
@@ -12,8 +13,8 @@ const DOUBLE_X = 650;
 const MESSAGE_WITH_DOUBLE = { x: 290, width: 520 };
 const BALANCE_X = 110;
 const BALANCE_WIDTH = 200;
-const ACTION_X = 312;
-const AUTO_X = 462;
+const ACTION_X = 309;
+const AUTO_X = 457;
 const BET_X = 635;
 const BET_WIDTH = 230;
 
@@ -53,22 +54,27 @@ export class Hud extends Container {
   private readonly lowerBetButton: Button;
   private readonly raiseBetButton: Button;
 
-  constructor({ onAction, onAuto, onChooseAuto, onChangeBet, onDouble }: HudActions) {
+  constructor(
+    art: Art,
+    { onAction, onAuto, onChooseAuto, onChangeBet, onDouble }: HudActions,
+  ) {
     super();
 
     this.actionButton = new Button({
+      art,
       label: '',
-      width: 184,
-      height: 92,
+      width: 192,
+      height: 96,
       fontSize: 38,
       onPress: onAction,
     });
     this.actionButton.position.set(ACTION_X, CONTROLS_Y);
 
     this.autoButton = new Button({
+      art,
       label: '',
-      width: 96,
-      height: 76,
+      width: 98,
+      height: 80,
       fontSize: 28,
       onPress: onAuto,
     });
@@ -76,19 +82,21 @@ export class Hud extends Container {
 
     const betButton = (label: string, step: 1 | -1): Button => {
       const button = new Button({
+        art,
         label,
-        width: 68,
-        height: 76,
-        fontSize: 44,
+        width: 74,
+        height: 60,
+        fontSize: 40,
         onPress: () => onChangeBet(step),
       });
-      button.position.set(BET_X + step * 81, CONTROLS_Y);
+      button.position.set(BET_X + step * 82, CONTROLS_Y);
       return button;
     };
     this.lowerBetButton = betButton('−', -1);
     this.raiseBetButton = betButton('+', 1);
 
     this.doubleButton = new Button({
+      art,
       label: 'DOBLAR',
       width: 176,
       height: 62,
@@ -98,7 +106,7 @@ export class Hud extends Container {
     });
     this.doubleButton.position.set(DOUBLE_X, MESSAGE_Y);
 
-    this.autoMenu = createAutoMenu(onChooseAuto);
+    this.autoMenu = createAutoMenu(art, onChooseAuto);
     this.autoMenu.position.set(DESIGN_WIDTH / 2, MESSAGE_Y);
 
     this.message.anchor.set(0.5);
@@ -156,7 +164,7 @@ export class Hud extends Container {
 }
 
 /** Fila de botones para elegir cuántas tiradas automáticas hacer. */
-function createAutoMenu(onChoose: (spins: number) => void): Container {
+function createAutoMenu(art: Art, onChoose: (spins: number) => void): Container {
   const menu = new Container();
   const heading = new Text({ text: 'TIRADAS', style: boldText(24, 0xc3cbff, 1) });
   heading.anchor.set(0.5);
@@ -164,9 +172,10 @@ function createAutoMenu(onChoose: (spins: number) => void): Container {
   menu.addChild(heading);
   AUTO_SPIN_OPTIONS.forEach((spins, index) => {
     const button = new Button({
+      art,
       label: formatSpins(spins),
-      width: 100,
-      height: 62,
+      width: 88,
+      height: 72,
       // El signo de infinito es más bajo que las cifras.
       fontSize: Number.isFinite(spins) ? 32 : 52,
       onPress: () => onChoose(spins),

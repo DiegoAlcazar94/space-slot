@@ -40,13 +40,7 @@ interface Announcement {
 /** Une las reglas del juego con lo que se ve: máquina, saldo y botones. */
 export class GameScene extends Container {
   private readonly machine: SlotMachine;
-  private readonly hud = new Hud({
-    onAction: () => this.act(),
-    onAuto: () => this.pressAuto(),
-    onChooseAuto: (spins) => this.startAuto(spins),
-    onChangeBet: (step) => this.changeBet(step),
-    onDouble: () => this.onDouble(),
-  });
+  private readonly hud: Hud;
   /** Va aparte de la escena porque cubre toda la pantalla, no solo la máquina. */
   readonly celebration: WinCelebration;
   /** Giros rápidos. Un cambio a mitad de un giro vale desde el siguiente. */
@@ -77,6 +71,13 @@ export class GameScene extends Container {
     super();
     this.machine = new SlotMachine(art);
     this.celebration = new WinCelebration(art, () => this.act());
+    this.hud = new Hud(art, {
+      onAction: () => this.act(),
+      onAuto: () => this.pressAuto(),
+      onChooseAuto: (spins) => this.startAuto(spins),
+      onChangeBet: (step) => this.changeBet(step),
+      onDouble: () => this.onDouble(),
+    });
     this.hud.y = HUD_Y;
     this.jackpotDisplay = new JackpotDisplay(art.textures.frame !== undefined);
     this.jackpotDisplay.position.set(DESIGN_WIDTH / 2, JACKPOT_Y);

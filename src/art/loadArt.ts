@@ -21,7 +21,7 @@ const files = matchArtFiles(
 
 export const hasArt = Object.keys(files.urls).length > 0;
 
-/** Símbolos, logo, personajes y premios: se recortan porque cada imagen trae márgenes distintos. */
+/** Símbolos, logo, personajes, premios y botones: se recortan porque cada imagen trae márgenes distintos. */
 const TRIMMED: ReadonlySet<ArtName> = new Set<ArtName>([
   ...SYMBOL_IDS,
   'logo',
@@ -29,6 +29,8 @@ const TRIMMED: ReadonlySet<ArtName> = new Set<ArtName>([
   'character-astronaut',
   'coin',
   'big-win-banner',
+  'button-spin',
+  'button-small',
 ]);
 /** Lado mayor de la copia reducida con la que se mide la transparencia. */
 const SCAN_SIZE = 512;
