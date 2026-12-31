@@ -10,3 +10,12 @@ export const EXTRA_FILLER_ROWS_PER_REEL = 9;
 /** Rebote al frenar: cuántas filas se pasa de largo y cuánto tarda en asentarse. */
 export const BOUNCE_ROWS = 0.22;
 export const BOUNCE_MS = 340;
+
+/** Premio, en veces la apuesta de línea, a partir del cual la última rueda se hace esperar. */
+export const TENSION_MIN_PAY = 100;
+/** Filas que añade la última rueda en ese caso. */
+export const TENSION_EXTRA_ROWS = 8;
+/** Filas finales que recorre despacio: primero frena y después sigue a velocidad lenta. */
+export const TENSION_SLOW_ROWS = 14;
+export const TENSION_BRAKE_ROWS = 5;
+export const TENSION_SPEED = 0.007;

@@ -7,8 +7,9 @@ import { FREE_SPIN_MULTIPLIER, FREE_SPIN_PAUSE_MS } from '../config/freeSpins';
 import { JACKPOT_BANNER_MS } from '../config/jackpot';
 import { AutoSpin } from '../logic/autoSpin';
 import type { Round, SlotGame } from '../logic/SlotGame';
+import { hasTension } from '../logic/tension';
 import { WinCounter } from '../logic/winCounter';
-import { DESIGN_WIDTH } from '../config/layout';
+import { DESIGN_WIDTH, REEL_COUNT } from '../config/layout';
 import { Hud } from '../ui/Hud';
 import { JackpotDisplay } from '../ui/JackpotDisplay';
 import { formatCredits, formatSpins } from '../ui/textStyle';
@@ -180,7 +181,16 @@ export class GameScene extends Container {
     });
     void this.sound.startSpin();
     // Cada rueda suena un poco más aguda que la anterior.
-    await this.machine.spinTo(round.stops, (reel) => this.sound.play('reelStop', 1 + reel * 0.15));
+    const tension = hasTension(round.grid);
+    await this.machine.spinTo(round.stops, {
+      tension,
+      onReelStop: (reel) => {
+        this.sound.play('reelStop', 1 + reel * 0.15);
+        if (!tension || reel !== REEL_COUNT - 2) return;
+        this.sound.play('tension');
+        this.refreshHud({ ...this.status, message: '¡Falta uno!', highlight: true });
+      },
+    });
     this.sound.stopSpin();
     this.spinning = false;
     this.freeShown = this.game.freeSpins;

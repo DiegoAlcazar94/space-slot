@@ -57,6 +57,10 @@ falla, sigue en línea la versión anterior.
 2. La parada y las dos posiciones siguientes son los símbolos que se ven.
 3. La animación recibe las paradas ya decididas y solo las muestra.
 
+Si las dos primeras ruedas dejan a tiro un premio de ×100 o más, o el tercer portal, la última
+frena y se hace esperar: pasa en una de cada 6 o 7 tiradas. Solo se miran las ruedas ya paradas, así
+que la espera no adelanta el resultado. Los valores están en `src/config/spin.ts`.
+
 El juego usa el generador criptográfico del navegador. El RNG con semilla es predecible y
 se reserva para tests y simulaciones.
 

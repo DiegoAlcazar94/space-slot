@@ -10,7 +10,12 @@ import {
 } from '../config/layout';
 import { PAYLINES } from '../config/paylines';
 import { INITIAL_STOPS, REEL_STRIPS } from '../config/reelStrips';
-import { BASE_FILLER_ROWS, EXTRA_FILLER_ROWS_PER_REEL } from '../config/spin';
+import {
+  BASE_FILLER_ROWS,
+  EXTRA_FILLER_ROWS_PER_REEL,
+  TENSION_EXTRA_ROWS,
+  TENSION_SLOW_ROWS,
+} from '../config/spin';
 import type { LineWin } from '../logic/wins';
 import { Reel } from '../reels/Reel';
 import { createTitle } from '../ui/gameTitle';
@@ -27,6 +32,12 @@ const REELS_LEFT = (DESIGN_WIDTH - REELS_WIDTH) / 2;
 const OPENING_MARGIN = 10;
 
 const TITLE_Y = 78;
+
+interface SpinOptions {
+  /** La última rueda frena antes de pararse, porque puede dar un premio grande. */
+  tension: boolean;
+  onReelStop: (index: number) => void;
+}
 
 /** El mueble: título, marco, ruedas y líneas de premio. Muestra resultados, no los decide. */
 export class SlotMachine extends Container {
@@ -57,14 +68,27 @@ export class SlotMachine extends Container {
    */
   async spinTo(
     stops: readonly number[],
-    onReelStop: (index: number) => void,
+    { tension, onReelStop }: SpinOptions,
   ): Promise<void> {
     this.winLines.show([]);
     await Promise.all(
       this.reels.map((reel, index) => {
         // Cada rueda recorre más filas que la anterior, y por eso paran de izquierda a derecha.
         const fillerRows = BASE_FILLER_ROWS + index * EXTRA_FILLER_ROWS_PER_REEL;
-        return reel.spin(stops[index]!, fillerRows).then(() => onReelStop(index));
+        const isLast = index === this.reels.length - 1;
+        const slow = tension && isLast;
+        return reel
+          .spin(
+            stops[index]!,
+            fillerRows + (slow ? TENSION_EXTRA_ROWS : 0),
+            slow ? TENSION_SLOW_ROWS : 0,
+          )
+          .then(() => {
+            // El borde se enciende cuando ya solo queda la última.
+            if (tension && index === this.reels.length - 2) this.reels.at(-1)!.setGlow(true);
+            if (isLast) reel.setGlow(false);
+            onReelStop(index);
+          });
       }),
     );
   }

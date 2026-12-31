@@ -29,7 +29,8 @@ export function findWins(
   return wins;
 }
 
-function lineSymbol(symbols: readonly (SymbolId | undefined)[]): PayingSymbolId | undefined {
+/** Símbolo que paga una línea, o `undefined` si no hay premio. */
+export function lineSymbol(symbols: readonly (SymbolId | undefined)[]): PayingSymbolId | undefined {
   const base = symbols.find((symbol) => symbol !== 'wild');
   // Una línea entera de comodines vale por el símbolo que más paga.
   if (base === undefined) return symbols.includes(undefined) ? undefined : PAYING_SYMBOL_IDS[0];

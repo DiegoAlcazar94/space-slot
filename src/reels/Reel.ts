@@ -10,10 +10,12 @@ import { SymbolView } from './SymbolView';
 const PULSE_PERIOD_MS = 700;
 const PULSE_SCALE = 0.1;
 const DIMMED_ALPHA = 0.3;
+const GLOW_PERIOD_MS = 420;
 
 interface Spin {
   elapsed: number;
   distance: number;
+  slowRows: number;
   onStop: () => void;
 }
 
@@ -30,6 +32,9 @@ export class Reel extends Container {
   private spinState: Spin | null = null;
   private winningCells: SymbolView[] = [];
   private pulseTime = 0;
+  /** Borde que late mientras la rueda se hace esperar. */
+  private readonly glow = new Graphics();
+  private glowTime = 0;
 
   constructor(
     private readonly symbolStrip: ReelStrip,
@@ -52,15 +57,19 @@ export class Reel extends Container {
     }
 
     strip.mask = windowMask;
-    this.addChild(background, strip, windowMask);
+    this.glow
+      .roundRect(0, 0, REEL_WIDTH, height, 14)
+      .stroke({ width: 8, color: 0xffd45e, alignment: 0.5 });
+    this.glow.visible = false;
+    this.addChild(background, strip, windowMask, this.glow);
     this.render(0);
   }
 
   /**
    * Gira hasta la parada `stop` de su tira, pasando antes por `fillerRows` símbolos.
-   * La promesa se cumple cuando la rueda queda quieta.
+   * Las últimas `slowRows` filas las recorre despacio. La promesa se cumple cuando la rueda queda quieta.
    */
-  spin(stop: number, fillerRows: number): Promise<void> {
+  spin(stop: number, fillerRows: number, slowRows = 0): Promise<void> {
     if (this.spinState) return Promise.reject(new Error('La rueda ya está girando'));
 
     this.clearHighlight();
@@ -71,6 +80,7 @@ export class Reel extends Container {
       this.spinState = {
         elapsed: 0,
         distance: VISIBLE_ROWS + fillerRows,
+        slowRows,
         onStop: resolve,
       };
     });
@@ -85,15 +95,24 @@ export class Reel extends Container {
     });
   }
 
+  setGlow(on: boolean): void {
+    this.glow.visible = on;
+    this.glowTime = 0;
+  }
+
   update(deltaMS: number): void {
     this.updatePulse(deltaMS);
+    if (this.glow.visible) {
+      this.glowTime += deltaMS;
+      this.glow.alpha = 0.65 + 0.35 * Math.cos((2 * Math.PI * this.glowTime) / GLOW_PERIOD_MS);
+    }
 
     const spin = this.spinState;
     if (!spin) return;
 
     spin.elapsed += deltaMS;
-    if (spin.elapsed < spinDuration(spin.distance)) {
-      this.render(spinPosition(spin.elapsed, spin.distance));
+    if (spin.elapsed < spinDuration(spin.distance, spin.slowRows)) {
+      this.render(spinPosition(spin.elapsed, spin.distance, spin.slowRows));
       return;
     }
 

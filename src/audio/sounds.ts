@@ -49,6 +49,10 @@ export const SOUNDS = {
     { wave: 'triangle', from: 320, to: 110, start: 0, length: 0.13, volume: 0.6 },
     { wave: 'square', from: 520, start: 0, length: 0.05, volume: 0.1 },
   ],
+  tension: [
+    { wave: 'sine', from: 330, to: 990, start: 0, length: 1.6, volume: 0.2, attack: 0.2, vibrato: 0.05 },
+    { wave: 'triangle', from: 165, to: 495, start: 0, length: 1.6, volume: 0.18, attack: 0.2 },
+  ],
   coin: [
     { wave: 'square', from: 1480, start: 0, length: 0.03, volume: 0.06 },
     { wave: 'square', from: 1975, start: 0.03, length: 0.05, volume: 0.06 },
