@@ -6,6 +6,8 @@ const WIDE_RATIO = 1.7;
 /** Zonas de `button-spin` que no se estiran, en fracciones de su ancho. */
 const CAP = 0.234;
 const ORNAMENT_START = 0.389;
+/** Los tramos lisos se meten un poco bajo sus vecinos: sin esto, se vería una raya en la unión. */
+const OVERLAP = 1.5;
 
 /** Fondo del botón con las imágenes, centrado en (0, 0), o `null` si falta la que toca. */
 export function createButtonArt(art: Art, width: number, height: number): Container | null {
@@ -34,34 +36,31 @@ function createWideButton(texture: Texture, width: number, height: number): Cont
   const center = ornament * naturalWidth * squeeze;
   const strip = (width - cap * 2 - center) / 2;
 
+  const left = -width / 2;
+  const stripWidth = strip + OVERLAP * 2;
+  // Si el tramo es corto se usa solo un trozo de la imagen: comprimirlo entero lo emborrona.
+  const stripSource = Math.min(ORNAMENT_START - CAP, stripWidth / naturalWidth);
+  // Primero los tramos lisos, que quedan debajo.
   const pieces = [
-    { from: 0, to: CAP, size: cap },
-    { from: CAP, to: ORNAMENT_START, size: strip },
-    { from: ORNAMENT_START, to: 1 - ORNAMENT_START, size: center },
-    { from: 1 - ORNAMENT_START, to: 1 - CAP, size: strip },
-    { from: 1 - CAP, to: 1, size: cap },
+    { from: ORNAMENT_START - stripSource, to: ORNAMENT_START, x: left + cap - OVERLAP, size: stripWidth },
+    { from: 1 - ORNAMENT_START, to: 1 - ORNAMENT_START + stripSource, x: center / 2 - OVERLAP, size: stripWidth },
+    { from: 0, to: CAP, x: left, size: cap },
+    { from: ORNAMENT_START, to: 1 - ORNAMENT_START, x: -center / 2, size: center },
+    { from: 1 - CAP, to: 1, x: width / 2 - cap, size: cap },
   ];
   const button = new Container();
-  let x = -width / 2;
-  for (const { from, to, size } of pieces) {
-    if (size > 0) {
-      const { frame } = texture;
-      const piece = new Sprite(
-        new Texture({
-          source: texture.source,
-          frame: new Rectangle(
-            frame.x + from * frame.width,
-            frame.y,
-            (to - from) * frame.width,
-            frame.height,
-          ),
-        }),
-      );
-      piece.setSize(size, height);
-      piece.position.set(x, -height / 2);
-      button.addChild(piece);
-    }
-    x += size;
+  const { frame, source } = texture;
+  for (const { from, to, x, size } of pieces) {
+    const area = new Rectangle(
+      frame.x + from * frame.width,
+      frame.y,
+      (to - from) * frame.width,
+      frame.height,
+    );
+    const piece = new Sprite(new Texture({ source, frame: area }));
+    piece.setSize(size, height);
+    piece.position.set(x, -height / 2);
+    button.addChild(piece);
   }
   return button;
 }
