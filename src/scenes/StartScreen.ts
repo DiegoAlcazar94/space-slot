@@ -9,7 +9,7 @@ import { boldText } from '../ui/textStyle';
 import type { ScreenLayout } from './screenLayout';
 
 const CENTER_X = DESIGN_WIDTH / 2;
-const SYMBOLS: readonly SymbolId[] = ['saucer', 'martian', 'rocket'];
+const SYMBOLS: readonly SymbolId[] = ['saucer', 'martian', 'ray-gun'];
 const SYMBOLS_Y = 365;
 const SYMBOL_GAP = 190;
 const FADE_MS = 350;

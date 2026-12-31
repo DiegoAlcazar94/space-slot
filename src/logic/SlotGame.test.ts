@@ -72,7 +72,7 @@ describe('SlotGame', () => {
   });
 
   it('las tiradas con premio dan un bono, y el bono se cobra', () => {
-    const game = new SlotGame(fixedRng(stopsWithTopRow('planet', 'planet', 'planet')));
+    const game = new SlotGame(fixedRng(stopsWithTopRow('jack', 'jack', 'jack')));
     expect(() => game.startBonus()).toThrow('bonos');
     for (let i = 1; i < STARS_PER_BONUS; i++) expect(game.spin().bonusEarned).toBe(false);
     expect(game.spin().bonusEarned).toBe(true);
@@ -89,7 +89,7 @@ describe('SlotGame', () => {
   });
 
   it('la fuga de la nave gasta un bono y se cobra una sola vez, al terminar', () => {
-    const game = new SlotGame(fixedRng(stopsWithTopRow('planet', 'planet', 'planet')));
+    const game = new SlotGame(fixedRng(stopsWithTopRow('jack', 'jack', 'jack')));
     for (let i = 0; i < STARS_PER_BONUS; i++) game.spin();
     const before = game.balance;
     const escape = game.startEscape();
@@ -120,7 +120,7 @@ describe('SlotGame', () => {
   });
 
   it('doblar suma o resta justo lo que hay en juego', () => {
-    const game = new SlotGame(fixedRng(stopsWithTopRow('planet', 'planet', 'planet')));
+    const game = new SlotGame(fixedRng(stopsWithTopRow('jack', 'jack', 'jack')));
     expect(() => game.startDouble()).toThrow('doblar');
     const { totalWin } = game.spin();
     const balance = game.balance;
@@ -138,7 +138,7 @@ describe('SlotGame', () => {
   });
 
   it('solo se puede doblar el último premio', () => {
-    const game = new SlotGame(fixedRng(stopsWithTopRow('planet', 'planet', 'planet')));
+    const game = new SlotGame(fixedRng(stopsWithTopRow('jack', 'jack', 'jack')));
     game.spin();
     game.changeBet(1);
     expect(game.doubleOffer).toBe(0);

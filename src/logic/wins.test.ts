@@ -22,16 +22,16 @@ describe('líneas de premio', () => {
 });
 
 describe('comodín', () => {
-  const others = [['planet', 'saucer', 'rocket'], ['rocket', 'helmet', 'ray-gun']] as SymbolId[][];
+  const others = [['jack', 'saucer', 'king'], ['king', 'ace', 'ray-gun']] as SymbolId[][];
   const middle = (...row: SymbolId[]) => wins(screen(others[0]!, row, others[1]!)).filter((win) => win.line === 0);
 
   it('completa la línea con el símbolo de los demás', () => {
     expect(middle('saucer', 'wild', 'saucer')).toEqual([{ line: 0, symbol: 'saucer', amount: PAYTABLE.saucer }]);
-    expect(middle('wild', 'planet', 'wild')).toEqual([{ line: 0, symbol: 'planet', amount: PAYTABLE.planet }]);
+    expect(middle('wild', 'jack', 'wild')).toEqual([{ line: 0, symbol: 'jack', amount: PAYTABLE.jack }]);
   });
 
   it('no arregla una línea con dos símbolos distintos', () => {
-    expect(middle('saucer', 'wild', 'planet')).toEqual([]);
+    expect(middle('saucer', 'wild', 'jack')).toEqual([]);
   });
 
   it('tres comodines pagan como el mejor símbolo', () => {
@@ -42,28 +42,28 @@ describe('comodín', () => {
 describe('findWins', () => {
   it('no paga sin 3 iguales en línea', () => {
     expect(
-      wins(screen(['planet', 'planet', 'rocket'], ['rocket', 'saucer', 'planet'], ['saucer', 'ray-gun', 'ray-gun'])),
+      wins(screen(['jack', 'jack', 'king'], ['king', 'saucer', 'jack'], ['saucer', 'ray-gun', 'ray-gun'])),
     ).toEqual([]);
   });
 
   it('paga una horizontal y multiplica por la apuesta de línea', () => {
-    const grid = screen(['planet', 'saucer', 'rocket'], ['martian', 'martian', 'martian'], ['rocket', 'planet', 'saucer']);
+    const grid = screen(['jack', 'saucer', 'king'], ['martian', 'martian', 'martian'], ['king', 'jack', 'saucer']);
     expect(wins(grid, 5)).toEqual([{ line: 0, symbol: 'martian', amount: PAYTABLE.martian * 5 }]);
   });
 
   it('paga las dos diagonales a la vez', () => {
-    const grid = screen(['rocket', 'saucer', 'rocket'], ['planet', 'rocket', 'ray-gun'], ['rocket', 'planet', 'rocket']);
+    const grid = screen(['king', 'saucer', 'king'], ['jack', 'king', 'ray-gun'], ['king', 'jack', 'king']);
     expect(wins(grid)).toEqual([
-      { line: 3, symbol: 'rocket', amount: PAYTABLE.rocket },
-      { line: 4, symbol: 'rocket', amount: PAYTABLE.rocket },
+      { line: 3, symbol: 'king', amount: PAYTABLE.king },
+      { line: 4, symbol: 'king', amount: PAYTABLE.king },
     ]);
   });
 
   it('paga las tres horizontales con símbolos distintos', () => {
-    const grid = screen(['planet', 'planet', 'planet'], ['saucer', 'saucer', 'saucer'], ['ray-gun', 'ray-gun', 'ray-gun']);
+    const grid = screen(['jack', 'jack', 'jack'], ['saucer', 'saucer', 'saucer'], ['ray-gun', 'ray-gun', 'ray-gun']);
     expect(wins(grid).map((win) => win.amount)).toEqual([
       PAYTABLE.saucer,
-      PAYTABLE.planet,
+      PAYTABLE.jack,
       PAYTABLE['ray-gun'],
     ]);
   });

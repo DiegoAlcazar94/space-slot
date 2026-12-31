@@ -33,32 +33,18 @@ const painters: Record<SymbolId, (g: GraphicsContext) => void> = {
     g.circle(50, -8, 10).fill(0x8dffb0);
     g.circle(-20, -8, 9).fill(0x4fd8ff);
   },
-  helmet: (g) => {
-    g.circle(0, -8, 46).fill({ color: 0x9be8ff, alpha: 0.45 }).stroke({ width: 5, color: 0xdff6ff });
-    g.poly([20, -6, 38, -20, 38, 8]).fill(0xff8a2b);
-    g.ellipse(2, -6, 24, 15).fill(0xff8a2b);
-    g.circle(-10, -9, 4).fill(0x1a1030);
-    g.roundRect(-44, 34, 88, 20, 9).fill(0xe8453c);
+  ace: (g) => {
+    letter(g.moveTo(-36, 50).lineTo(0, -50).lineTo(36, 50).moveTo(-22, 16).lineTo(22, 16));
   },
-  rocket: (g) => {
-    g.poly([-12, 34, 0, 62, 12, 34]).fill(0xffb52e);
-    g.poly([-20, 4, -42, 38, -18, 32]).fill(0xe8453c);
-    g.poly([20, 4, 42, 38, 18, 32]).fill(0xe8453c);
-    g.moveTo(0, -60)
-      .bezierCurveTo(30, -34, 28, 8, 18, 36)
-      .lineTo(-18, 36)
-      .bezierCurveTo(-28, 8, -30, -34, 0, -60)
-      .fill(0xf2f5ff);
-    g.circle(0, -12, 12).fill(0x35b6ff).stroke({ width: 5, color: 0x5a6694 });
+  king: (g) => {
+    letter(g.moveTo(-28, -50).lineTo(-28, 50).moveTo(32, -50).lineTo(-26, 6).lineTo(34, 50));
   },
-  planet: (g) => {
-    g.ellipse(0, 4, 62, 17).stroke({ width: 8, color: 0xffd98a });
-    g.circle(0, 0, 38).fill(0xf0813a);
-    g.ellipse(-10, -14, 18, 6).fill({ color: 0xffb877, alpha: 0.8 });
-    // La mitad delantera del anillo se pinta encima del planeta.
-    g.moveTo(-62, 4)
-      .bezierCurveTo(-58, 27, 58, 27, 62, 4)
-      .stroke({ width: 8, color: 0xffd98a });
+  queen: (g) => {
+    letter(g.ellipse(0, -4, 40, 46));
+    letter(g.moveTo(10, 22).lineTo(40, 54));
+  },
+  jack: (g) => {
+    letter(g.moveTo(-6, -50).lineTo(26, -50).lineTo(26, 22).bezierCurveTo(26, 60, -32, 60, -32, 20));
   },
   wild: (g) => {
     for (const tilt of [0, 60, 120]) g.poly(orbit(tilt), true).stroke({ width: 6, color: 0x4fd8ff });
@@ -76,6 +62,11 @@ const painters: Record<SymbolId, (g: GraphicsContext) => void> = {
     }
   },
 };
+
+/** Remata una letra con trazo dorado. */
+function letter(path: GraphicsContext): void {
+  path.stroke({ width: 18, color: 0xffb52e, cap: 'round', join: 'round' });
+}
 
 /** Órbita ovalada del átomo, girada `degrees` grados. */
 function orbit(degrees: number): { x: number; y: number }[] {

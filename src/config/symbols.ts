@@ -1,5 +1,5 @@
 /** Símbolos con premio propio, de más a menos valioso. */
-export const PAYING_SYMBOL_IDS = ['martian', 'saucer', 'ray-gun', 'helmet', 'rocket', 'planet'] as const;
+export const PAYING_SYMBOL_IDS = ['martian', 'saucer', 'ray-gun', 'ace', 'king', 'queen', 'jack'] as const;
 /** Todos los símbolos. El nombre es también el de su imagen en `src/assets/art/`. */
 export const SYMBOL_IDS = [...PAYING_SYMBOL_IDS, 'wild', 'portal'] as const;
 
@@ -10,9 +10,10 @@ export const SYMBOL_NAMES: Readonly<Record<SymbolId, string>> = {
   martian: 'Marciano',
   saucer: 'Platillo',
   'ray-gun': 'Pistola láser',
-  helmet: 'Casco',
-  rocket: 'Cohete',
-  planet: 'Planeta',
+  ace: 'A',
+  king: 'K',
+  queen: 'Q',
+  jack: 'J',
   wild: 'Átomo',
   portal: 'Portal',
 };

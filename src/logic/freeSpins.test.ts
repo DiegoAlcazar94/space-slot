@@ -20,12 +20,12 @@ function scriptedRng(...spins: number[][]): Rng {
 describe('portales', () => {
   it('cuentan en cualquier fila, pero hace falta uno por rueda', () => {
     const grid: SymbolId[][] = [
-      ['portal', 'planet', 'rocket'],
-      ['planet', 'rocket', 'portal'],
-      ['helmet', 'portal', 'planet'],
+      ['portal', 'jack', 'king'],
+      ['jack', 'king', 'portal'],
+      ['ace', 'portal', 'jack'],
     ];
     expect(hasPortals(grid)).toBe(true);
-    expect(hasPortals([...grid.slice(0, 2), ['wild', 'planet', 'rocket']])).toBe(false);
+    expect(hasPortals([...grid.slice(0, 2), ['wild', 'jack', 'king']])).toBe(false);
   });
 });
 

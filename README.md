@@ -61,7 +61,7 @@ falla, sigue en línea la versión anterior.
 3. La animación recibe las paradas ya decididas y solo las muestra.
 
 Si las dos primeras ruedas dejan a tiro un premio de ×100 o más, o el tercer portal, la última
-frena y se hace esperar, salvo en turbo: pasa en una de cada 6 o 7 tiradas. Solo se miran las ruedas ya paradas, así
+frena y se hace esperar, salvo en turbo: pasa en una de cada 7 tiradas. Solo se miran las ruedas ya paradas, así
 que la espera no adelanta el resultado. Los valores están en `src/config/spin.ts`.
 
 El juego usa el generador criptográfico del navegador. El RNG con semilla es predecible y
@@ -98,9 +98,10 @@ y el premio multiplica la apuesta de esa línea.
 | Marciano | 1 de 24 | x500 |
 | Platillo volante | 2 de 24 | x100 |
 | Pistola láser | 3 de 24 | x40 |
-| Casco | 4 de 24 | x12 |
-| Cohete | 5 de 24 | x8 |
-| Planeta | 7 de 24 (5 en la central) | x6 |
+| A | 2 de 24 | x32 |
+| K | 3 de 24 | x20 |
+| Q | 4 de 24 (3 en la central) | x12 |
+| J | 7 de 24 (6 en la central) | x6 |
 | Átomo | 2 de 24, solo en la central | Comodín |
 | Portal | 2 de 24 | Tiradas gratis |
 
@@ -142,7 +143,7 @@ a la larga ni da ni quita, así que no cambia el retorno. El bote y las tiradas 
 
 ## Bonos
 
-Cada tirada con premio da una estrella, y 10 estrellas dan un bono: de media, uno cada 39 tiradas.
+Cada tirada con premio da una estrella, y 10 estrellas dan un bono: de media, uno cada 49 tiradas.
 Cada bono se gasta en uno de los dos minijuegos, a elegir. También se juegan con las teclas de los
 números. De media dan lo mismo, 3,33 veces la apuesta total, pero uno es más tranquilo que el otro.
 
@@ -168,10 +169,10 @@ Los valores están en `src/config/bonus.ts` y `src/config/escape.ts`.
 
 | | |
 | --- | --- |
-| Retorno al jugador (RTP) | 95,50 %: 68,79 % en líneas, 14,23 % en tiradas gratis, 8,47 % en bonos y 4 % en el bote |
-| Tiradas con premio | 23,0 % (1 de cada 4,3) |
-| Volatilidad de las líneas (desviación típica) | 3,81 apuestas |
-| Premio máximo de una tirada, sin el bote | 100 veces la apuesta total (1 de cada 922 tiradas); 200 en una gratis |
+| Retorno al jugador (RTP) | 95,53 %: 69,62 % en líneas, 14,40 % en tiradas gratis, 7,51 % en bonos y 4 % en el bote |
+| Tiradas con premio | 20,4 % (1 de cada 4,9) |
+| Volatilidad de las líneas (desviación típica) | 3,86 apuestas |
+| Premio máximo de una tirada, sin el bote | 101,2 veces la apuesta total (1 de cada 6.912 tiradas); 202,4 en una gratis |
 
 El cálculo es exacto: recorre las 13.824 combinaciones de paradas. La simulación juega
 millones de tiradas con la misma lógica que el juego y sirve para confirmarlo:

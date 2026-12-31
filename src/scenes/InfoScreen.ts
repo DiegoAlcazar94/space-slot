@@ -21,9 +21,9 @@ import { LINE_COLORS } from './WinLines';
 
 const BLOCK_WIDTH = 660;
 const PADDING = 36;
-const PRIZES_HEIGHT = 636;
 const RULES_HEIGHT = 636;
-const CELL_HEIGHT = 136;
+const CELLS_TOP = 92;
+const CELL_HEIGHT = 124;
 const SCREEN_MARGIN = 0.97;
 /** Símbolos sin premio propio, con lo que hacen. */
 const SPECIAL_SYMBOLS: readonly { id: SymbolId; note: string }[] = [
@@ -33,6 +33,10 @@ const SPECIAL_SYMBOLS: readonly { id: SymbolId; note: string }[] = [
     note: `3 a la vista:\n${FREE_SPINS} tiradas gratis\ncon premios ×${FREE_SPIN_MULTIPLIER}.`,
   },
 ];
+
+/** Crece con los símbolos, que van en dos columnas. */
+const PRIZES_HEIGHT =
+  CELLS_TOP + Math.ceil((PAYING_SYMBOL_IDS.length + SPECIAL_SYMBOLS.length) / 2) * CELL_HEIGHT;
 
 /**
  * Tabla de pagos, líneas y reglas. Los números salen de la configuración del juego, así que
@@ -136,7 +140,7 @@ export class InfoScreen extends Container {
   /** Casilla de la tabla con el dibujo y el nombre del símbolo. */
   private createCell(id: SymbolId, index: number): Container {
     const cell = new Container();
-    cell.position.set((index % 2) * (BLOCK_WIDTH / 2), 92 + Math.floor(index / 2) * CELL_HEIGHT);
+    cell.position.set((index % 2) * (BLOCK_WIDTH / 2), CELLS_TOP + Math.floor(index / 2) * CELL_HEIGHT);
     const symbol = new SymbolView(this.art);
     symbol.show(id);
     symbol.scale.set(0.78);

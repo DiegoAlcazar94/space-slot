@@ -5,27 +5,27 @@ import type { SymbolId } from '../config/symbols';
 import { visibleSymbols } from './strip';
 import { hasTension } from './tension';
 
-const last: SymbolId[] = ['planet', 'rocket', 'helmet'];
+const last: SymbolId[] = ['jack', 'king', 'ace'];
 
 describe('hasTension', () => {
   it('salta con dos portales, estén en la fila que estén', () => {
-    expect(hasTension([['portal', 'planet', 'rocket'], ['planet', 'rocket', 'portal'], last])).toBe(true);
-    expect(hasTension([['portal', 'planet', 'rocket'], ['planet', 'rocket', 'helmet'], last])).toBe(false);
+    expect(hasTension([['portal', 'jack', 'king'], ['jack', 'king', 'portal'], last])).toBe(true);
+    expect(hasTension([['portal', 'jack', 'king'], ['jack', 'king', 'ace'], last])).toBe(false);
   });
 
   it('salta con dos símbolos caros en una línea, también con comodín', () => {
-    expect(hasTension([['planet', 'martian', 'rocket'], ['rocket', 'martian', 'planet'], last])).toBe(true);
-    expect(hasTension([['saucer', 'planet', 'rocket'], ['rocket', 'wild', 'helmet'], last])).toBe(true);
+    expect(hasTension([['jack', 'martian', 'king'], ['king', 'martian', 'jack'], last])).toBe(true);
+    expect(hasTension([['saucer', 'jack', 'king'], ['king', 'wild', 'ace'], last])).toBe(true);
   });
 
   it('no salta con premios pequeños ni con símbolos que no están en línea', () => {
-    expect(hasTension([['planet', 'rocket', 'helmet'], ['planet', 'rocket', 'helmet'], last])).toBe(false);
-    expect(hasTension([['saucer', 'planet', 'rocket'], ['helmet', 'rocket', 'saucer'], last])).toBe(false);
+    expect(hasTension([['jack', 'king', 'ace'], ['jack', 'king', 'ace'], last])).toBe(false);
+    expect(hasTension([['saucer', 'jack', 'king'], ['ace', 'king', 'saucer'], last])).toBe(false);
   });
 
   it('no depende de lo que vaya a salir en la última rueda', () => {
-    const first: SymbolId[][] = [['planet', 'martian', 'rocket'], ['rocket', 'martian', 'planet']];
-    for (const end of [last, ['planet', 'martian', 'rocket'] as SymbolId[]]) {
+    const first: SymbolId[][] = [['jack', 'martian', 'king'], ['king', 'martian', 'jack']];
+    for (const end of [last, ['jack', 'martian', 'king'] as SymbolId[]]) {
       expect(hasTension([...first, end])).toBe(true);
     }
   });
