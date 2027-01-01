@@ -7,9 +7,8 @@ import { spinDuration, spinPosition } from './spinMotion';
 import { buildSpinTape } from './spinTape';
 import { SymbolView } from './SymbolView';
 
-/** Los símbolos premiados crecen dos veces y a la segunda se quedan en grande. */
+/** Lo que tarda un símbolo premiado en crecer y encoger. En el último latido se queda en grande. */
 const PULSE_PERIOD_MS = 800;
-const PULSE_TOTAL_MS = PULSE_PERIOD_MS * 1.5;
 const PULSE_SCALE = 0.12;
 const DIMMED_ALPHA = 0.3;
 const GLOW_PERIOD_MS = 900;
@@ -34,6 +33,7 @@ export class Reel extends Container {
   private spinState: Spin | null = null;
   private winningCells: SymbolView[] = [];
   private pulseTime = 0;
+  private pulseEnd = 0;
   /** Borde que late mientras la rueda se hace esperar. */
   private readonly glow = new Graphics();
   private glowTime = 0;
@@ -88,9 +88,10 @@ export class Reel extends Container {
     });
   }
 
-  /** Agranda las filas indicadas (0 es la de arriba), con dos latidos, y atenúa el resto. */
-  highlightRows(rows: readonly number[]): void {
+  /** Agranda las filas indicadas (0 es la de arriba), tras unos latidos, y atenúa el resto. */
+  highlightRows(rows: readonly number[], beats: number): void {
     this.clearHighlight();
+    this.pulseEnd = PULSE_PERIOD_MS * (beats - 0.5);
     this.cells.forEach((cell, i) => {
       if (rows.includes(VISIBLE_ROWS - 1 - i)) this.winningCells.push(cell);
       else cell.alpha = DIMMED_ALPHA;
@@ -135,7 +136,7 @@ export class Reel extends Container {
 
   private updatePulse(deltaMS: number): void {
     if (this.winningCells.length === 0) return;
-    this.pulseTime = Math.min(this.pulseTime + deltaMS, PULSE_TOTAL_MS);
+    this.pulseTime = Math.min(this.pulseTime + deltaMS, this.pulseEnd);
     const wave = (1 - Math.cos((2 * Math.PI * this.pulseTime) / PULSE_PERIOD_MS)) / 2;
     for (const cell of this.winningCells) cell.scale.set(1 + PULSE_SCALE * wave);
   }

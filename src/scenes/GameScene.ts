@@ -277,7 +277,8 @@ export class GameScene extends Container {
     }
     this.celebration.update(deltaMS);
 
-    if (this.spinning || this.counter) return;
+    // En automático y en las tiradas gratis, la siguiente espera a que se vean todas las líneas.
+    if (this.spinning || this.counter || this.machine.isPresenting) return;
     if (this.announcementLeft !== null) {
       this.announcementLeft -= deltaMS;
       if (this.announcementLeft <= 0) this.closeAnnouncement();
@@ -347,7 +348,13 @@ export class GameScene extends Container {
   }
 
   private finishCelebration(): void {
-    if (this.counter && this.bonusEarned) this.sound.play('bonusEarned');
+    if (this.counter) {
+      if (this.bonusEarned) this.sound.play('bonusEarned');
+      // Ya no hay cartel que las tape: es el momento de enseñar las líneas.
+      this.machine.presentLines();
+    } else {
+      this.machine.skipLines();
+    }
     this.counter = null;
     this.celebration.stop();
     this.sound.stopWin();

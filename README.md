@@ -41,6 +41,9 @@ Los premios importantes abren un cartel, que otra pulsación adelanta:
 
 Los valores están en `src/config/celebration.ts`.
 
+Si aciertas varias líneas, se enseñan una a una con su importe y al final quedan todas a la vista.
+Puedes tirar sin esperar; el automático y las tiradas gratis sí esperan.
+
 **AUTO** deja elegir 10, 20, 50 o infinitas tiradas seguidas. Se detiene con **PARAR**, con la barra espaciadora, al salir un
 premio mega o épico, o si no queda saldo para la apuesta. Las opciones están en `src/config/autoSpin.ts`.
 

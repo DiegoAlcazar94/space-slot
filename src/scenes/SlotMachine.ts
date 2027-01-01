@@ -17,6 +17,7 @@ import {
   TENSION_SLOW_ROWS,
 } from '../config/spin';
 import type { LineWin } from '../logic/wins';
+import { WinTurns } from '../logic/winTurns';
 import { Reel } from '../reels/Reel';
 import { createTitle } from '../ui/gameTitle';
 import { WinLines } from './WinLines';
@@ -45,6 +46,9 @@ interface SpinOptions {
 export class SlotMachine extends Container {
   private readonly reels: Reel[];
   private readonly winLines = new WinLines();
+  private wins: readonly LineWin[] = [];
+  private extraRows: readonly (readonly number[])[] = [];
+  private turns: WinTurns | null = null;
 
   constructor(art: Art) {
     super();
@@ -73,6 +77,8 @@ export class SlotMachine extends Container {
     stops: readonly number[],
     { tension, onReelStop }: SpinOptions,
   ): Promise<void> {
+    this.turns = null;
+    this.wins = [];
     this.winLines.show([]);
     await Promise.all(
       this.reels.map((reel, index) => {
@@ -101,17 +107,54 @@ export class SlotMachine extends Container {
    * de cada rueda que también destacan sin formar línea, como los portales.
    */
   showWins(wins: readonly LineWin[], extraRows: readonly (readonly number[])[] = []): void {
+    this.wins = wins;
+    this.extraRows = extraRows;
     if (wins.length === 0 && extraRows.length === 0) return;
-    this.winLines.show(wins.map((win) => win.line));
+    this.winLines.show(wins);
+    this.highlight(wins, extraRows, 2);
+  }
+
+  /** Enseña cada línea por turnos con su importe y, al final, todas con el suyo. */
+  presentLines(): void {
+    this.turns = new WinTurns(this.wins.length);
+    // Una sola línea ya está destacada: basta con añadir su importe.
+    if (this.turns.isDone) this.winLines.show(this.wins, true);
+    else this.showTurn(this.turns);
+  }
+
+  /** Quedan líneas por enseñar. */
+  get isPresenting(): boolean {
+    return this.turns !== null && !this.turns.isDone;
+  }
+
+  /** Salta los turnos que queden y deja todas las líneas a la vista. */
+  skipLines(): void {
+    if (!this.turns || this.turns.isDone) return;
+    this.turns.skip();
+    this.showTurn(this.turns);
+  }
+
+  private showTurn({ current }: WinTurns): void {
+    const wins = current === null ? this.wins : [this.wins[current]!];
+    this.winLines.show(wins, true);
+    this.highlight(wins, current === null ? this.extraRows : [], 1);
+  }
+
+  private highlight(
+    wins: readonly LineWin[],
+    extraRows: readonly (readonly number[])[],
+    beats: number,
+  ): void {
     this.reels.forEach((reel, index) =>
-      reel.highlightRows([
-        ...wins.map((win) => PAYLINES[win.line]![index]!),
-        ...(extraRows[index] ?? []),
-      ]),
+      reel.highlightRows(
+        [...wins.map((win) => PAYLINES[win.line]![index]!), ...(extraRows[index] ?? [])],
+        beats,
+      ),
     );
   }
 
   update(deltaMS: number): void {
+    if (this.turns?.advance(deltaMS)) this.showTurn(this.turns);
     for (const reel of this.reels) reel.update(deltaMS);
   }
 }
