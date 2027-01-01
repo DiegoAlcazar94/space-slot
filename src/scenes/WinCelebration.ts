@@ -40,7 +40,7 @@ export class WinCelebration extends Container {
   start(level: WinLevel): void {
     this.throwCoins(level);
     if (level === 'normal') return;
-    this.banner.open(TITLES[level]);
+    this.banner.open(TITLES[level], level);
     // Con el cartel abierto, un toque en cualquier sitio lo adelanta y no llega a los botones.
     this.veil.eventMode = 'static';
   }
@@ -48,7 +48,7 @@ export class WinCelebration extends Container {
   /** Cartel para avisos que no son el premio de una línea, como las tiradas gratis o el bote. */
   announce(title: string, amount: number, withCoins: boolean): void {
     if (withCoins) this.throwCoins('epic');
-    this.banner.open(title);
+    this.banner.open(title, withCoins ? 'epic' : 'big');
     this.banner.setAmount(amount);
     this.veil.eventMode = 'static';
   }
@@ -80,7 +80,7 @@ export class WinCelebration extends Container {
     const step = (VEIL_ALPHA * deltaMS) / FADE_MS;
     this.veil.alpha += Math.max(-step, Math.min(step, target - this.veil.alpha));
     this.coins.update(deltaMS);
-    this.banner.update(deltaMS, this.sceneScale);
+    this.banner.update(deltaMS, this.sceneScale, this.reducedMotion.matches);
   }
 
   layout(screenWidth: number, screenHeight: number, { x, y, scale }: ScreenLayout['scene']): void {
