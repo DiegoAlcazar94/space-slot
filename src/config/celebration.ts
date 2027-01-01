@@ -5,6 +5,9 @@ export type BannerLevel = Exclude<WinLevel, 'normal'>;
 /** Cuánto se queda en pantalla un aviso, como el de las tiradas gratis. */
 export const ANNOUNCEMENT_MS = 2200;
 
+/** Cuánto se enseña cada línea cuando hay varias premiadas. */
+export const LINE_TURN_MS = 1400;
+
 interface Celebration {
   /** Premio mínimo para este nivel, en veces la apuesta total. */
   minBets: number;
