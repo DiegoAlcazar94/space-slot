@@ -1,4 +1,6 @@
-export type WinLevel = 'normal' | 'big' | 'jackpot';
+export type WinLevel = 'normal' | 'big' | 'mega' | 'epic';
+/** Los niveles que abren cartel. */
+export type BannerLevel = Exclude<WinLevel, 'normal'>;
 
 /** Cuánto se queda en pantalla un aviso, como el de las tiradas gratis. */
 export const ANNOUNCEMENT_MS = 2200;
@@ -16,9 +18,14 @@ interface Celebration {
   rainPerSecond: number;
 }
 
-/** Cuanto mayor es el premio, más larga y vistosa es la celebración. */
+/**
+ * Cuanto mayor es el premio, más larga y vistosa es la celebración. Con una línea basta: tres
+ * pistolas son un gran premio, tres platillos un mega y tres marcianos un épico. Salen, de media,
+ * cada 49, 154 y 835 tiradas pagadas, contando las gratis que dan.
+ */
 export const CELEBRATIONS: Readonly<Record<WinLevel, Celebration>> = {
   normal: { minBets: 0, countMs: 700, holdMs: 0, burstCoins: 12, rainPerSecond: 0 },
-  big: { minBets: 20, countMs: 2600, holdMs: 1800, burstCoins: 24, rainPerSecond: 28 },
-  jackpot: { minBets: 100, countMs: 4500, holdMs: 2500, burstCoins: 40, rainPerSecond: 50 },
+  big: { minBets: 8, countMs: 2600, holdMs: 1000, burstCoins: 20, rainPerSecond: 0 },
+  mega: { minBets: 20, countMs: 3300, holdMs: 1800, burstCoins: 30, rainPerSecond: 30 },
+  epic: { minBets: 100, countMs: 5500, holdMs: 2800, burstCoins: 50, rainPerSecond: 60 },
 };

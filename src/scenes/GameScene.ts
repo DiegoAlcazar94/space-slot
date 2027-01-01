@@ -132,19 +132,19 @@ export class GameScene extends Container {
 
   /**
    * Acción principal, con el botón o la barra espaciadora: tirar, o recargar si no hay saldo.
-   * Con el cartel de gran premio abierto, lo adelanta. En automático, detiene la tanda.
+   * Con el cartel de un premio abierto, lo adelanta. En automático, detiene la tanda.
    */
   act(): void {
+    if (this.counter && this.counter.level !== 'normal') {
+      this.counter.skip();
+      return;
+    }
     if (this.auto.isActive) {
       this.stopAuto();
       return;
     }
     if (this.spinning) return;
     this.autoMenuOpen = false;
-    if (this.counter && this.counter.level !== 'normal') {
-      this.counter.skip();
-      return;
-    }
     if (this.announcementLeft !== null) {
       this.closeAnnouncement();
       return;
@@ -204,8 +204,8 @@ export class GameScene extends Container {
     if (round.jackpot > 0) this.auto.stop();
     if (linesWin > 0) {
       this.counter = new WinCounter(linesWin, totalBet);
-      // Un premio grande merece la atención del jugador: la tanda termina aquí.
-      if (this.counter.level !== 'normal') this.auto.stop();
+      // Un premio enorme merece la atención del jugador: la tanda termina aquí.
+      if (this.counter.level === 'mega' || this.counter.level === 'epic') this.auto.stop();
       this.celebration.start(this.counter.level);
       this.sound.startWin(this.counter.level);
       this.showCounter(this.counter);
@@ -249,7 +249,7 @@ export class GameScene extends Container {
     if (isJackpot) {
       this.hiddenJackpot = 0;
       this.jackpotDisplay.show(this.game.jackpot);
-      this.sound.startWin('jackpot');
+      this.sound.startWin('epic');
     } else {
       this.sound.play(sound);
     }

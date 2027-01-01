@@ -1,14 +1,15 @@
 import { Container, Graphics } from 'pixi.js';
 import type { Art } from '../art/loadArt';
-import { CELEBRATIONS, type WinLevel } from '../config/celebration';
+import { CELEBRATIONS, type BannerLevel, type WinLevel } from '../config/celebration';
 import { DESIGN_WIDTH } from '../config/layout';
 import { BigWinBanner } from './BigWinBanner';
 import { CoinShower } from './CoinShower';
 import type { ScreenLayout } from './screenLayout';
 
-const TITLES: Readonly<Record<Exclude<WinLevel, 'normal'>, string>> = {
+const TITLES: Readonly<Record<BannerLevel, string>> = {
   big: '¡GRAN PREMIO!',
-  jackpot: '¡PREMIO GORDO!',
+  mega: '¡MEGA PREMIO!',
+  epic: '¡PREMIO ÉPICO!',
 };
 /** Centro de las ruedas, en unidades de diseño. */
 const REELS_CENTER_Y = 410;
@@ -46,7 +47,7 @@ export class WinCelebration extends Container {
 
   /** Cartel para avisos que no son el premio de una línea, como las tiradas gratis o el bote. */
   announce(title: string, amount: number, withCoins: boolean): void {
-    if (withCoins) this.throwCoins('jackpot');
+    if (withCoins) this.throwCoins('epic');
     this.banner.open(title);
     this.banner.setAmount(amount);
     this.veil.eventMode = 'static';

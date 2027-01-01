@@ -15,7 +15,8 @@ const COIN_GAP_S = 0.075;
 const WIN_SOUNDS: Readonly<Record<WinLevel, SoundName>> = {
   normal: 'winNormal',
   big: 'winBig',
-  jackpot: 'winJackpot',
+  mega: 'winBig',
+  epic: 'winJackpot',
 };
 
 interface Output {

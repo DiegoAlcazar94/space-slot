@@ -2,7 +2,8 @@ import { CELEBRATIONS, type WinLevel } from '../config/celebration';
 
 export function winLevel(totalWin: number, totalBet: number): WinLevel {
   const bets = totalWin / totalBet;
-  if (bets >= CELEBRATIONS.jackpot.minBets) return 'jackpot';
+  if (bets >= CELEBRATIONS.epic.minBets) return 'epic';
+  if (bets >= CELEBRATIONS.mega.minBets) return 'mega';
   if (bets >= CELEBRATIONS.big.minBets) return 'big';
   return 'normal';
 }

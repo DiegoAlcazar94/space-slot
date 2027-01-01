@@ -19,9 +19,9 @@ describe('efectos de sonido', () => {
   });
 
   it('cada melodía cabe en su celebración', () => {
-    const { normal, big, jackpot } = CELEBRATIONS;
+    const { normal, big, epic } = CELEBRATIONS;
     expect(duration(SOUNDS.winNormal)).toBeLessThanOrEqual(normal.countMs);
     expect(duration(SOUNDS.winBig)).toBeLessThanOrEqual(big.countMs);
-    expect(duration(SOUNDS.winJackpot)).toBeLessThanOrEqual(jackpot.countMs);
+    expect(duration(SOUNDS.winJackpot)).toBeLessThanOrEqual(epic.countMs);
   });
 });

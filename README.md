@@ -31,10 +31,18 @@ El juego abre con una portada: **JUGAR**, la barra espaciadora o Intro llevan a 
 Desde ella también se puede quitar la música y leer la información.
 
 Para tirar, pulsa **GIRAR** o la barra espaciadora.
-Un premio de 20 veces la apuesta o más abre el cartel de gran premio: otra pulsación lo adelanta.
+Los premios importantes abren un cartel, que otra pulsación adelanta:
+
+| Nivel | Desde | Por ejemplo |
+| --- | --- | --- |
+| Gran premio | 8 veces la apuesta | 3 pistolas |
+| Mega premio | 20 veces la apuesta | 3 platillos |
+| Premio épico | 100 veces la apuesta | 3 marcianos |
+
+Los valores están en `src/config/celebration.ts`.
 
 **AUTO** deja elegir 10, 20, 50 o infinitas tiradas seguidas. Se detiene con **PARAR**, con la barra espaciadora, al salir un
-gran premio o si no queda saldo para la apuesta. Las opciones están en `src/config/autoSpin.ts`.
+premio mega o épico, o si no queda saldo para la apuesta. Las opciones están en `src/config/autoSpin.ts`.
 
 El altavoz de la esquina, o la tecla **M**, quita y pone todo el sonido.
 La nota musical, a su lado, quita solo la música. El navegador no deja sonar nada hasta la primera

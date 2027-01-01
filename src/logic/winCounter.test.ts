@@ -5,10 +5,23 @@ import { WinCounter, winLevel } from './winCounter';
 describe('nivel del premio', () => {
   it('depende de las veces que se gana la apuesta total', () => {
     expect(winLevel(12, 10)).toBe('normal');
-    expect(winLevel(199, 10)).toBe('normal');
-    expect(winLevel(200, 10)).toBe('big');
-    expect(winLevel(1000, 10)).toBe('jackpot');
-    expect(winLevel(1000, 50)).toBe('big');
+    expect(winLevel(79, 10)).toBe('normal');
+    expect(winLevel(80, 10)).toBe('big');
+    expect(winLevel(199, 10)).toBe('big');
+    expect(winLevel(200, 10)).toBe('mega');
+    expect(winLevel(999, 10)).toBe('mega');
+    expect(winLevel(1000, 10)).toBe('epic');
+    expect(winLevel(1000, 50)).toBe('mega');
+  });
+
+  it('cada nivel dura más y lanza más monedas que el anterior', () => {
+    const { normal, big, mega, epic } = CELEBRATIONS;
+    const levels = [normal, big, mega, epic];
+    levels.slice(1).forEach((level, i) => {
+      const previous = levels[i]!;
+      expect(level.countMs + level.holdMs).toBeGreaterThan(previous.countMs + previous.holdMs);
+      expect(level.burstCoins).toBeGreaterThan(previous.burstCoins);
+    });
   });
 });
 
@@ -24,7 +37,7 @@ describe('contador del premio', () => {
     }
     expect(counter.shown).toBe(1337);
     expect(counter.isDone).toBe(false);
-    counter.advance(CELEBRATIONS.jackpot.holdMs);
+    counter.advance(CELEBRATIONS.epic.holdMs);
     expect(counter.isDone).toBe(true);
   });
 
