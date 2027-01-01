@@ -24,11 +24,17 @@ const NOTE = {
   C6: 1046.5,
   E6: 1318.5,
   G6: 1568,
+  C7: 2093,
 };
 
 /** Notas seguidas, una cada `step` segundos. */
 function melody(notes: readonly number[], step: number, length: number, volume: number, start = 0): Tone[] {
   return notes.map((from, i) => ({ wave: 'square', from, start: start + i * step, length, volume }));
+}
+
+/** Notas a la vez. */
+function chord(notes: readonly number[], length: number, volume: number, start: number): Tone[] {
+  return melody(notes, 0, length, volume, start);
 }
 
 /** El silbido que sube y baja de los platillos volantes de las películas antiguas. */
@@ -39,7 +45,7 @@ function saucerWail(start: number): Tone[] {
   ];
 }
 
-const { G4, C5, E5, G5, A5, C6, E6, G6 } = NOTE;
+const { G4, C5, E5, G5, A5, C6, E6, G6, C7 } = NOTE;
 
 /** Efectos hechos con tonos simples, como los de las máquinas recreativas. */
 export const SOUNDS = {
@@ -68,15 +74,27 @@ export const SOUNDS = {
   winNormal: melody([C5, E5, G5, C6], 0.09, 0.14, 0.16),
   winBig: [
     ...melody([G4, C5, E5, G5, E5, G5], 0.12, 0.16, 0.17),
-    ...melody([C5, E5, G5, C6], 0, 0.8, 0.07, 0.78),
-    ...saucerWail(1.6),
+    ...chord([C5, E5, G5, C6], 0.8, 0.07, 0.78),
   ],
-  winJackpot: [
+  // La misma llamada, que sigue subiendo, y el platillo de remate.
+  winMega: [
     ...melody([G4, C5, E5, G5, E5, G5], 0.12, 0.16, 0.17),
     ...melody([A5, G5, A5, C6, A5, C6], 0.12, 0.16, 0.17, 0.78),
-    ...saucerWail(1.6),
-    ...melody([C6, E6, C6, E6, G6], 0.12, 0.16, 0.15, 2.55),
-    ...melody([C5, E5, G5, C6], 0, 1.3, 0.07, 3.2),
+    ...chord([C5, E5, G5, C6], 1.2, 0.07, 1.6),
+    ...melody([C6, E6, G6], 0.1, 0.16, 0.13, 1.6),
+    ...saucerWail(1.95),
+  ],
+  // Una fanfarria entera: llamada, platillos, escalera hasta lo más agudo y acorde largo.
+  winEpic: [
+    ...chord([C5, E5, G5], 0.2, 0.09, 0),
+    ...chord([C5, E5, G5], 0.2, 0.09, 0.28),
+    ...chord([E5, G5, C6], 0.5, 0.09, 0.56),
+    ...melody([A5, G5, A5, C6, A5, C6], 0.12, 0.16, 0.17, 1.15),
+    ...saucerWail(1.9),
+    ...melody([G4, C5, E5, G5, C6, E6, G6, C7], 0.11, 0.16, 0.15, 2.8),
+    ...chord([C5, E5, G5, C6], 1.6, 0.07, 3.75),
+    ...melody([C6, E6, G6, C7, G6, C7], 0.14, 0.2, 0.1, 3.75),
+    ...saucerWail(4.45),
   ],
 } satisfies Record<string, Tone[]>;
 

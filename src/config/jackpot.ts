@@ -8,4 +8,4 @@ export const JACKPOT_PER_MILLE = 15;
  */
 export const JACKPOT_ODDS = 20_000;
 /** Cuánto se queda en pantalla el cartel del bote. */
-export const JACKPOT_BANNER_MS = 5000;
+export const JACKPOT_BANNER_MS = 6000;

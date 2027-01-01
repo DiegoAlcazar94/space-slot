@@ -25,7 +25,7 @@ interface Celebration {
  */
 export const CELEBRATIONS: Readonly<Record<WinLevel, Celebration>> = {
   normal: { minBets: 0, countMs: 700, holdMs: 0, burstCoins: 12, rainPerSecond: 0 },
-  big: { minBets: 8, countMs: 2600, holdMs: 1000, burstCoins: 20, rainPerSecond: 0 },
+  big: { minBets: 8, countMs: 1800, holdMs: 1000, burstCoins: 20, rainPerSecond: 0 },
   mega: { minBets: 20, countMs: 3300, holdMs: 1800, burstCoins: 30, rainPerSecond: 30 },
   epic: { minBets: 100, countMs: 5500, holdMs: 2800, burstCoins: 50, rainPerSecond: 60 },
 };
